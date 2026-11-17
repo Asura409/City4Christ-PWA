@@ -624,7 +624,7 @@
 .notification-bell .ic { width: 20px; height: 20px; }
 .notification-bell > span:not(.notification-badge) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
 .notification-badge { top: -2px; right: -2px; background: var(--gold); color: var(--purple-deep); }
-.screens { padding: 0 16px calc(var(--nav-h) + 36px + env(safe-area-inset-bottom,0px)); }
+.screens { padding: 16px 16px calc(var(--nav-h) + 36px + env(safe-area-inset-bottom,0px)); }
 .screen { width: min(920px, 100%); margin: 0 auto; padding: 28px 0 118px; }
 .screen h1, .screen h2, .screen h3 { color: var(--lav-ink); }
 .lead { color: var(--muted); }
@@ -1588,16 +1588,18 @@
 .home-screen .reference-quick-card:nth-child(3n+2) .reference-quick-icon { color: #87601c; background: #fff0c9; }
 .home-screen .reference-quick-card:nth-child(3n) .reference-quick-icon { color: #25674e; background: #e0f3e9; }
 .home-screen .home-community-heading { border-left: 4px solid #b68a30; padding-left: 12px; }
-.prayer-banner { display:flex; align-items:center; gap:14px; margin:16px 0; padding:16px 18px; border-radius:18px; color:#fff; background:linear-gradient(120deg,#3e1b61,#70409a); box-shadow:0 12px 28px rgba(59,22,93,.18); }
-.prayer-banner-icon { display:grid; place-items:center; width:40px; height:40px; flex:none; border-radius:50%; background:rgba(255,255,255,.16); color:#ffe19a; font-size:21px; }
+.prayer-banner { display:flex; align-items:center; gap:14px; margin:16px 0; padding:16px 18px; border:1px solid #eadcf2; border-radius:18px; color:#3b165d; background:linear-gradient(120deg,#fffaf0,#f1e7fb); box-shadow:0 10px 24px rgba(59,22,93,.10); }
+.prayer-banner-icon { display:grid; place-items:center; width:40px; height:40px; flex:none; border-radius:50%; background:#ead8f6; color:#70409a; font-size:21px; }
 .prayer-banner-copy { min-width:0; flex:1; }
 .prayer-banner-kicker { font-size:9px; font-weight:800; letter-spacing:.12em; opacity:.78; }
 .prayer-banner h2 { margin:3px 0 2px; font-size:18px; }
-.prayer-banner p { margin:0; font-size:11px; opacity:.86; }
-.prayer-banner-time { white-space:nowrap; font-variant-numeric:tabular-nums; font-size:14px; font-weight:800; color:#ffe19a; }
-.prayer-banner-break { background:linear-gradient(120deg,#60451d,#9a702c); }
+.prayer-banner p { margin:0; font-size:11px; color:#76627e; }
+.prayer-banner-next { display:grid; justify-items:end; gap:4px; }
+.prayer-banner-next strong { white-space:nowrap; font-variant-numeric:tabular-nums; font-size:14px; color:#70409a; }
+.prayer-banner-next button { padding:0; color:#9a6a20; font-size:10px; font-weight:800; text-decoration:underline; }
+.prayer-banner-break { background:linear-gradient(120deg,#fff8e7,#f8efd8); }
 .prayer-banner-action { flex:none; min-height:40px; }
-@media (max-width: 600px) { .prayer-banner { align-items:flex-start; flex-wrap:wrap; } .prayer-banner-copy { flex-basis:calc(100% - 54px); } .prayer-banner-action, .prayer-banner-time { margin-left:54px; } }
+@media (max-width: 600px) { .prayer-banner { align-items:flex-start; flex-wrap:wrap; } .prayer-banner-copy { flex-basis:calc(100% - 54px); } .prayer-banner-action, .prayer-banner-next { margin-left:54px; } }
 .community-resource-links { display: flex; flex-wrap: wrap; gap: 8px; }
 .platform-search { display: grid; grid-template-columns: minmax(120px, .4fr) minmax(0, 1fr) auto; align-items: end; gap: 12px; margin-block: 24px; }
 .platform-search label { display: grid; gap: 8px; min-width: 0; }
@@ -1606,7 +1608,7 @@
 .sermon-date { display: block; margin-block: 8px; color: var(--muted); font-size: 13px; }
 @media (max-width: 600px) { .platform-search { grid-template-columns: minmax(0, 1fr); } }
 .app { height: 100dvh; overflow: hidden; }
-.screens { min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; }
+.screens { min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; scroll-padding-top: calc(80px + env(safe-area-inset-top, 0px)); }
 @media (min-width: 1024px) {
   .app:has(.topbar) > .screens { height: calc(100dvh - 80px - env(safe-area-inset-top, 0px)); max-height: calc(100dvh - 80px - env(safe-area-inset-top, 0px)); }
 }

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 
 const TIME_ZONE = "Africa/Lagos";
 const ZOOM_URL = "https://us02web.zoom.us/j/7727715697?pwd=a0w2RzVSZFhmQWwxVVJmeTdZdW5Cdz09";
@@ -51,17 +51,37 @@ function countdown(ms) {
 
 export function PrayerBanner() {
   const [now, setNow] = useState(() => new Date());
+  const notified = useRef(new Set());
+  const previousState = useRef("upcoming");
   useEffect(() => { const timer = window.setInterval(() => setNow(new Date()), 1000); return () => window.clearInterval(timer); }, []);
   const state = useMemo(() => schedule(now), [now]);
   const live = state.state === "live";
   const onBreak = state.state === "break";
+  useEffect(() => {
+    const dayKey = new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE, dateStyle: "short" }).format(now);
+    const reminders = [{ threshold: 3600, title: "Pray with us in 1 hour", body: "Tonight’s Zoom prayer begins at 9:00 PM." }, { threshold: 600, title: "Pray with us in 10 minutes", body: "Get ready to join the prayer room." }];
+    if (state.state === "upcoming" && typeof Notification !== "undefined" && Notification.permission === "granted") {
+      reminders.forEach(({ threshold, title, body }) => {
+        if (state.remaining <= threshold * 1000 && !notified.current.has(`${dayKey}-${threshold}`)) {
+          notified.current.add(`${dayKey}-${threshold}`); new Notification(title, { body, tag: `prayer-${threshold}` });
+        }
+      });
+    }
+    if (state.state === "live" && previousState.current !== "live" && typeof Notification !== "undefined" && Notification.permission === "granted") {
+      new Notification("Pray with us is starting now", { body: "Tap to join the Zoom prayer room.", tag: "prayer-start" });
+    }
+    previousState.current = state.state;
+  }, [now, state]);
+  async function enableReminders() {
+    if (typeof Notification !== "undefined" && Notification.permission === "default") await Notification.requestPermission();
+  }
   return <section className={`prayer-banner prayer-banner-${state.state}`} aria-label="Pray with us">
     <div className="prayer-banner-icon" aria-hidden="true">✦</div>
     <div className="prayer-banner-copy">
       <span className="prayer-banner-kicker">PRAY WITH US · ZOOM</span>
       <h2>{live ? "We’re praying together now" : onBreak ? "Church break after Glory Night" : "Pray with us tonight"}</h2>
-      <p>{live ? "Join the prayer room before 10:00 PM." : onBreak ? "Regular church activities resume after this week-long break." : `Next session in ${countdown(state.remaining)}`}</p>
+      <p>{live ? "Join the prayer room before 10:00 PM." : onBreak ? "Regular church activities resume after this week-long break." : "Next session"}</p>
     </div>
-    {live ? <a className="btn gold prayer-banner-action" href={ZOOM_URL} target="_blank" rel="noreferrer">Join Zoom</a> : <span className="prayer-banner-time" aria-live="polite">{onBreak ? `Resumes in ${countdown(state.remaining)}` : countdown(state.remaining)}</span>}
+    {live ? <a className="btn gold prayer-banner-action" href={ZOOM_URL} target="_blank" rel="noreferrer">Join Zoom</a> : <div className="prayer-banner-next"><strong aria-live="polite">{onBreak ? `Resumes in ${countdown(state.remaining)}` : countdown(state.remaining)}</strong>{!onBreak && typeof Notification !== "undefined" && Notification.permission !== "granted" && <button type="button" onClick={enableReminders}>Enable reminders</button>}</div>}
   </section>;
 }
