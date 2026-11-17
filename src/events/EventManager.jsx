@@ -11,6 +11,7 @@ import {
 } from "@/events/api";
 import { instantToLocalDateTime, localDateTimeToInstant } from "@/events/date";
 import { listGroups } from "@/groups/api";
+import { uploadMedia } from "@/media/api";
 import { UK_TIME_ZONE } from "../../js/time.js";
 import { EventCoordinatorsDialog } from "./EventCoordinatorsDialog";
 import { EventDialog } from "./EventDialog";
@@ -59,6 +60,13 @@ export function EventManager({ profile, groupId = "" }) {
   const [description, setDescription] = useState("");
   const [location, setLocation] = useState("");
   const [startsAt, setStartsAt] = useState("");
+  const [endsAt, setEndsAt] = useState("");
+  const [onlineProvider, setOnlineProvider] = useState("none");
+  const [onlineURL, setOnlineURL] = useState("");
+  const [posterFile, setPosterFile] = useState(null);
+  const [posterPreview, setPosterPreview] = useState("");
+  const [posterUploadId, setPosterUploadId] = useState("");
+  const posterObjectURL = useRef("");
   const [capacity, setCapacity] = useState("");
   const [editing, setEditing] = useState(null);
   const [groups, setGroups] = useState([]);
@@ -69,6 +77,7 @@ export function EventManager({ profile, groupId = "" }) {
   const [search, setSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
   const formRef = useRef(null);
+  useEffect(() => () => { if (posterObjectURL.current) URL.revokeObjectURL(posterObjectURL.current); }, []);
   useEffect(() => {
     if (showForm) {
       formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -170,7 +179,11 @@ export function EventManager({ profile, groupId = "" }) {
         description,
         location,
         startsAt: localDateTimeToInstant(startsAt),
+        ...(endsAt ? { endsAt: localDateTimeToInstant(endsAt) } : {}),
         timeZone: eventTimeZone,
+        onlineProvider,
+        onlineUrl: onlineURL,
+        posterUploadId: posterFile ? await uploadMedia(posterFile, "event_poster") : posterUploadId,
         ...(capacity === "" ? {} : { capacity: Number(capacity) }),
       };
       if (editing) {
@@ -186,6 +199,10 @@ export function EventManager({ profile, groupId = "" }) {
       setDescription("");
       setLocation("");
       setStartsAt("");
+      setEndsAt("");
+      setOnlineProvider("none");
+      setOnlineURL("");
+      setPosterFile(null); setPosterPreview(""); setPosterUploadId("");
       setCapacity("");
       setEditing(null);
       setShowForm(false);
@@ -205,6 +222,10 @@ export function EventManager({ profile, groupId = "" }) {
     setDescription(item.description);
     setLocation(item.location);
     setStartsAt(instantToLocalDateTime(item.startsAt));
+    setEndsAt(item.endsAt ? instantToLocalDateTime(item.endsAt) : "");
+    setOnlineProvider(item.onlineProvider || "none");
+    setOnlineURL(item.onlineUrl || "");
+    setPosterFile(null); setPosterPreview(item.posterUrl || ""); setPosterUploadId(item.posterUploadId || "");
     setCapacity(item.capacity == null ? "" : String(item.capacity));
   }
 
@@ -215,6 +236,10 @@ export function EventManager({ profile, groupId = "" }) {
     setDescription("");
     setLocation("");
     setStartsAt("");
+    setEndsAt("");
+    setOnlineProvider("none");
+    setOnlineURL("");
+    setPosterFile(null); setPosterPreview(""); setPosterUploadId("");
     setCapacity("");
   }
 
@@ -227,7 +252,11 @@ export function EventManager({ profile, groupId = "" }) {
         description: item.description,
         location: item.location,
         startsAt: item.startsAt,
+        ...(item.endsAt ? { endsAt: item.endsAt } : {}),
         timeZone: eventTimeZone,
+        onlineProvider: item.onlineProvider || "none",
+        onlineUrl: item.onlineUrl || "",
+        posterUploadId: item.posterUploadId || "",
         capacity: item.capacity,
         status,
         version: item.version,
@@ -300,6 +329,29 @@ export function EventManager({ profile, groupId = "" }) {
             onChange={(e) => setStartsAt(e.target.value)}
           />
         </label>
+        <label className="auth-field">
+          End time (optional)
+          <input type="datetime-local" value={endsAt} onChange={(e) => setEndsAt(e.target.value)} />
+        </label>
+        <div className="event-form-grid">
+          <label className="auth-field">Online link type<select value={onlineProvider} onChange={(e) => setOnlineProvider(e.target.value)}><option value="none">No online link</option><option value="zoom">Zoom / meeting link</option><option value="youtube">YouTube video or livestream</option><option value="external">Other website</option></select></label>
+          <label className="auth-field">Online link (optional)<input type="url" placeholder="https://…" value={onlineURL} onChange={(e) => setOnlineURL(e.target.value)} /></label>
+        </div>
+        <div className="auth-field event-poster-upload">
+          <span>Poster image (optional)</span>
+          <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            if (file.size > 20 * 1024 * 1024) { setError("Poster images must be 20 MiB or smaller."); e.target.value = ""; return; }
+            if (posterObjectURL.current) URL.revokeObjectURL(posterObjectURL.current);
+            posterObjectURL.current = URL.createObjectURL(file);
+            setPosterFile(file); setPosterPreview(posterObjectURL.current); setPosterUploadId(""); setError("");
+          }} />
+          {posterPreview && <img className="event-poster-preview" src={posterPreview} alt="Event poster preview" />}
+          {posterFile && <small>{posterFile.name} · {(posterFile.size / (1024 * 1024)).toFixed(1)} MiB · uploaded securely to R2 when saved</small>}
+          {!posterFile && posterPreview && <button type="button" className="btn soft" onClick={() => { setPosterPreview(""); setPosterUploadId(""); }}>Remove poster</button>}
+        </div>
+        <p className="event-timezone">YouTube links are normalized and rendered safely in the event page. Zoom and other links open externally.</p>
         <label className="auth-field">
           Seat capacity (leave blank for unlimited)
           <input

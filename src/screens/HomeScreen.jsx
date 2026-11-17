@@ -4,6 +4,7 @@ import { DailyVerseCard } from "@/dailyverse/DailyVerseCard";
 import { Icon } from "@/lib/icons";
 import { useSession } from "@/auth/session";
 import { HomeCommunityPreview } from "@/posts/HomeCommunityPreview";
+import { PrayerBanner } from "@/home/PrayerBanner";
 export default function HomeScreen({ refreshKey = 0 }) {
   const { profile } = useSession(),
     navigate = useNavigate();
@@ -17,6 +18,7 @@ export default function HomeScreen({ refreshKey = 0 }) {
         <img src="/assets/images/home-welcome-couple.jpeg" alt="Welcome to City4Christ. We’re glad you are here." />
       </section>
       <DailyVerseCard />
+      <PrayerBanner />
       <div className="reference-quick-links">
         {[
           ["/events", "cal", "Events", "See upcoming gatherings"],

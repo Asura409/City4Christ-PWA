@@ -1588,6 +1588,16 @@
 .home-screen .reference-quick-card:nth-child(3n+2) .reference-quick-icon { color: #87601c; background: #fff0c9; }
 .home-screen .reference-quick-card:nth-child(3n) .reference-quick-icon { color: #25674e; background: #e0f3e9; }
 .home-screen .home-community-heading { border-left: 4px solid #b68a30; padding-left: 12px; }
+.prayer-banner { display:flex; align-items:center; gap:14px; margin:16px 0; padding:16px 18px; border-radius:18px; color:#fff; background:linear-gradient(120deg,#3e1b61,#70409a); box-shadow:0 12px 28px rgba(59,22,93,.18); }
+.prayer-banner-icon { display:grid; place-items:center; width:40px; height:40px; flex:none; border-radius:50%; background:rgba(255,255,255,.16); color:#ffe19a; font-size:21px; }
+.prayer-banner-copy { min-width:0; flex:1; }
+.prayer-banner-kicker { font-size:9px; font-weight:800; letter-spacing:.12em; opacity:.78; }
+.prayer-banner h2 { margin:3px 0 2px; font-size:18px; }
+.prayer-banner p { margin:0; font-size:11px; opacity:.86; }
+.prayer-banner-time { white-space:nowrap; font-variant-numeric:tabular-nums; font-size:14px; font-weight:800; color:#ffe19a; }
+.prayer-banner-break { background:linear-gradient(120deg,#60451d,#9a702c); }
+.prayer-banner-action { flex:none; min-height:40px; }
+@media (max-width: 600px) { .prayer-banner { align-items:flex-start; flex-wrap:wrap; } .prayer-banner-copy { flex-basis:calc(100% - 54px); } .prayer-banner-action, .prayer-banner-time { margin-left:54px; } }
 .community-resource-links { display: flex; flex-wrap: wrap; gap: 8px; }
 .platform-search { display: grid; grid-template-columns: minmax(120px, .4fr) minmax(0, 1fr) auto; align-items: end; gap: 12px; margin-block: 24px; }
 .platform-search label { display: grid; gap: 8px; min-width: 0; }

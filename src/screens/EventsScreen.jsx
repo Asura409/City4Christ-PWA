@@ -68,14 +68,15 @@ function EventCard({ event, past = false }) {
   const going = (event.myAttendeeCount || 0) > 0;
   const remaining = remainingSeats(event);
   return (
-    <article className="ev-card">
-      <div className="ev-date-block"><span>{eventMonth(event)}</span><strong>{eventDayNumber(event)}</strong></div>
+    <article className={`ev-card ${event.posterUrl ? "has-poster" : ""}`}>
+      {event.posterUrl ? <img className="ev-card-poster" src={event.posterUrl} alt="" /> : <div className="ev-date-block"><span>{eventMonth(event)}</span><strong>{eventDayNumber(event)}</strong></div>}
       <div className="ev-copy">
         <h3><Link to={`/events/${event.id}`}>{event.title}</Link></h3>
         {event.description && <p>{event.description}</p>}
         <div className="ev-meta">
           <span><Icon name="clock" />{eventTime(event)}</span>
           <span><Icon name="pin" />{event.location || "Location to be announced"}</span>
+          {event.onlineProvider && event.onlineProvider !== "none" && <span className="ev-online-chip">{event.onlineProvider === "youtube" ? "YouTube" : event.onlineProvider === "zoom" ? "Online" : "Link"}</span>}
           {event.groupId && <span><Icon name="users" />Ministry group</span>}
         </div>
       </div>

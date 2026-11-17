@@ -30,6 +30,10 @@ function eventTime(event) {
     minute: "2-digit",
   }).format(new Date(event.startsAt));
 }
+function eventEndTime(event) {
+  if (!event.endsAt) return "";
+  return new Intl.DateTimeFormat("en-GB", { timeZone: UK_TIME_ZONE, hour: "2-digit", minute: "2-digit" }).format(new Date(event.endsAt));
+}
 function remainingSeats(event) {
   return event.capacity == null ? null : Math.max(0, event.capacity - event.attendeeCount);
 }
@@ -170,18 +174,18 @@ export default function EventDetailScreen() {
       <div className="ev-detail-layout">
         <div>
           <div className="ev-detail-hero">
-            <img src="/assets/images/churchActivities.jpeg" alt="" />
+            <img src={event.posterUrl || "/assets/images/churchActivities.jpeg"} alt="" />
             <div className="ev-detail-hero-copy">
               <p className="ev-eyebrow">{audience}</p>
               <h1>{event.title}</h1>
-              <p>{fullDate(event)} · {eventTime(event)}</p>
+              <p>{fullDate(event)} · {eventTime(event)}{event.endsAt ? ` – ${eventEndTime(event)}` : ""}</p>
             </div>
           </div>
           <div className="ev-detail-body">
             <h2>About this gathering</h2>
             <p>{event.description || "More details will be shared soon."}</p>
             <div className="ev-facts">
-              <div className="ev-fact"><span>When</span><strong>{fullDate(event)} · {eventTime(event)}</strong></div>
+              <div className="ev-fact"><span>When</span><strong>{fullDate(event)} · {eventTime(event)}{event.endsAt ? ` – ${eventEndTime(event)}` : ""}</strong></div>
               <div className="ev-fact"><span>Where</span><strong>{event.location || "Location to be announced"}</strong></div>
               <div className="ev-fact"><span>Audience</span><strong>{audience}</strong></div>
               <div className="ev-fact"><span>Time zone</span><strong>UK time (GMT/BST)</strong></div>
@@ -194,6 +198,15 @@ export default function EventDetailScreen() {
                   {coordinators.slice(0, 4).map((person) => <span key={person.accountId}>{initials(person.firstName, person.lastName)}</span>)}
                 </div>
                 <span>Coordinated by {coordinators.map((person) => `${person.firstName} ${person.lastName}`).join(", ")}</span>
+              </div>
+            )}
+            {event.onlineProvider && event.onlineProvider !== "none" && event.onlineUrl && (
+              <div className="ev-online-panel">
+                <strong>{event.onlineProvider === "youtube" ? "Watch online" : event.onlineProvider === "zoom" ? "Join online" : "Open online link"}</strong>
+                {event.onlineProvider === "youtube" && event.onlineEmbedUrl ? (
+                  <iframe className="ev-video-frame" src={event.onlineEmbedUrl} title={`${event.title} video`} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />
+                ) : <p>Join this event online using the link provided by the church team.</p>}
+                <a className="btn gold" href={event.onlineUrl} target="_blank" rel="noreferrer">{event.onlineProvider === "youtube" ? "Open on YouTube" : event.onlineProvider === "zoom" ? "Join Zoom" : "Open link"}</a>
               </div>
             )}
           </div>

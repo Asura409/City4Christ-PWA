@@ -1,0 +1,67 @@
+import React, { useEffect, useMemo, useState } from "react";
+
+const TIME_ZONE = "Africa/Lagos";
+const ZOOM_URL = "https://us02web.zoom.us/j/7727715697?pwd=a0w2RzVSZFhmQWwxVVJmeTdZdW5Cdz09";
+
+function parts(date) {
+  const values = Object.fromEntries(new Intl.DateTimeFormat("en-CA", {
+    timeZone: TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false,
+  }).formatToParts(date).filter(({ type }) => type !== "literal").map(({ type, value }) => [type, Number(value)]));
+  return { ...values, month: values.month - 1 };
+}
+
+function wallDate({ year, month, day, hour = 0, minute = 0, second = 0 }) {
+  return Date.UTC(year, month, day, hour, minute, second);
+}
+
+function lastFriday(year, month) {
+  const last = new Date(Date.UTC(year, month + 1, 0));
+  return last.getUTCDate() - ((last.getUTCDay() + 2) % 7);
+}
+
+function schedule(now) {
+  const current = parts(now);
+  const today = wallDate(current);
+  const monthStart = new Date(Date.UTC(current.year, current.month, 1));
+  const breaks = [-1, 0].map((offset) => {
+    const month = new Date(Date.UTC(monthStart.getUTCFullYear(), monthStart.getUTCMonth() + offset, 1));
+    const glory = wallDate({ year: month.getUTCFullYear(), month: month.getUTCMonth(), day: lastFriday(month.getUTCFullYear(), month.getUTCMonth()) });
+    return { start: glory + 24 * 60 * 60 * 1000, end: glory + 8 * 24 * 60 * 60 * 1000 };
+  });
+  const currentBreak = breaks.find(({ start, end }) => today >= start && today < end);
+  const inBreak = Boolean(currentBreak);
+  const sessionToday = wallDate({ ...current, hour: 21, minute: 0, second: 0 });
+  const sessionEnd = sessionToday + 60 * 60 * 1000;
+  if (inBreak) return { state: "break", remaining: currentBreak.end + 21 * 60 * 60 * 1000 - now.getTime(), next: currentBreak.end + 21 * 60 * 60 * 1000 };
+  if (now.getTime() >= sessionToday && now.getTime() < sessionEnd) return { state: "live", remaining: sessionEnd - now.getTime(), next: sessionToday };
+  if (now.getTime() < sessionToday) return { state: "upcoming", remaining: sessionToday - now.getTime(), next: sessionToday };
+  const tomorrow = new Date(Date.UTC(current.year, current.month, current.day + 1));
+  const nextParts = { year: tomorrow.getUTCFullYear(), month: tomorrow.getUTCMonth(), day: tomorrow.getUTCDate() };
+  return { state: "upcoming", remaining: wallDate({ ...nextParts, hour: 21 }) - now.getTime(), next: wallDate({ ...nextParts, hour: 21 }) };
+}
+
+function countdown(ms) {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const seconds = total % 60;
+  return `${String(hours).padStart(2, "0")}h ${String(minutes).padStart(2, "0")}m ${String(seconds).padStart(2, "0")}s`;
+}
+
+export function PrayerBanner() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => { const timer = window.setInterval(() => setNow(new Date()), 1000); return () => window.clearInterval(timer); }, []);
+  const state = useMemo(() => schedule(now), [now]);
+  const live = state.state === "live";
+  const onBreak = state.state === "break";
+  return <section className={`prayer-banner prayer-banner-${state.state}`} aria-label="Pray with us">
+    <div className="prayer-banner-icon" aria-hidden="true">✦</div>
+    <div className="prayer-banner-copy">
+      <span className="prayer-banner-kicker">PRAY WITH US · ZOOM</span>
+      <h2>{live ? "We’re praying together now" : onBreak ? "Church break after Glory Night" : "Pray with us tonight"}</h2>
+      <p>{live ? "Join the prayer room before 10:00 PM." : onBreak ? "Regular church activities resume after this week-long break." : `Next session in ${countdown(state.remaining)}`}</p>
+    </div>
+    {live ? <a className="btn gold prayer-banner-action" href={ZOOM_URL} target="_blank" rel="noreferrer">Join Zoom</a> : <span className="prayer-banner-time" aria-live="polite">{onBreak ? `Resumes in ${countdown(state.remaining)}` : countdown(state.remaining)}</span>}
+  </section>;
+}
