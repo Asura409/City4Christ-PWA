@@ -15,6 +15,7 @@ import {
 } from "@/prayer/api";
 import { PrayerComposer } from "@/prayer/PrayerComposer";
 import { PrayerSheet } from "@/prayer/PrayerSheet";
+import { PrayerBanner } from "@/home/PrayerBanner";
 import "@/prayer/prayer.css";
 
 function dateLabel(value) {
@@ -262,6 +263,7 @@ export default function PrayerScreen() {
     <section className="screen active prayer-v2-screen" aria-label="Prayer wall">
       <div className="prayer-v2-layout">
         <main className="prayer-v2-main">
+          <PrayerBanner />
           <header className="prayer-v2-head">
             <div>
               <p className="prayer-v2-eyebrow">PRAYER COMMUNITY</p>

@@ -20,7 +20,13 @@ function lastFriday(year, month) {
   return last.getUTCDate() - ((last.getUTCDay() + 2) % 7);
 }
 
-function schedule(now) {
+function schedule(now, testStart = 0) {
+  if (testStart > 0) {
+    const testEnd = testStart + 60 * 60 * 1000;
+    if (now.getTime() >= testStart && now.getTime() < testEnd) return { state: "live", remaining: testEnd - now.getTime(), next: testStart };
+    if (now.getTime() < testStart) return { state: "upcoming", remaining: testStart - now.getTime(), next: testStart };
+    return { state: "upcoming", remaining: 24 * 60 * 60 * 1000 - (now.getTime() - testEnd), next: testStart + 24 * 60 * 60 * 1000 };
+  }
   const current = parts(now);
   const today = wallDate(current);
   const monthStart = new Date(Date.UTC(current.year, current.month, 1));
@@ -53,8 +59,13 @@ export function PrayerBanner() {
   const [now, setNow] = useState(() => new Date());
   const notified = useRef(new Set());
   const previousState = useRef("upcoming");
+  const testStart = useRef((() => {
+    const query = globalThis.location?.hash?.split("?")[1] || "";
+    const minutes = Number(new URLSearchParams(query).get("prayerTest"));
+    return Number.isFinite(minutes) && minutes > 0 && minutes <= 60 ? Date.now() + minutes * 60 * 1000 : 0;
+  })());
   useEffect(() => { const timer = window.setInterval(() => setNow(new Date()), 1000); return () => window.clearInterval(timer); }, []);
-  const state = useMemo(() => schedule(now), [now]);
+  const state = useMemo(() => schedule(now, testStart.current), [now]);
   const live = state.state === "live";
   const onBreak = state.state === "break";
   useEffect(() => {

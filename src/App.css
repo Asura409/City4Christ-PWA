@@ -625,7 +625,7 @@
 .notification-bell > span:not(.notification-badge) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
 .notification-badge { top: -2px; right: -2px; background: var(--gold); color: var(--purple-deep); }
 .screens { padding: 16px 16px calc(var(--nav-h) + 36px + env(safe-area-inset-bottom,0px)); }
-.screen { width: min(920px, 100%); margin: 0 auto; padding: 28px 0 118px; }
+.screen { width: min(920px, 100%); margin: 0 auto; padding: 28px 0 32px; }
 .screen h1, .screen h2, .screen h3 { color: var(--lav-ink); }
 .lead { color: var(--muted); }
 .welcome-card { background: linear-gradient(135deg, var(--purple), #8146a5); color: #fff; padding: 25px; border-radius: 20px; margin-bottom: 20px; box-shadow: 0 8px 20px rgba(0,0,0,.12); }
