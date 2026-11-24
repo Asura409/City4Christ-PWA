@@ -33,3 +33,13 @@ export async function changeChurchRole(id, { role, scope = "", reason, revoke = 
     signal,
   })).data;
 }
+
+export async function getAccountModeration(id, { signal } = {}) {
+  return (await api.request(`/api/v1/admin/accounts/${encodeURIComponent(id)}/moderation`, { signal })).data;
+}
+
+export async function moderateAccount(id, body, { signal } = {}) {
+  return (await api.request(`/api/v1/admin/accounts/${encodeURIComponent(id)}/moderation`, {
+    method: "POST", body, signal,
+  })).data;
+}

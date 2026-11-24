@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { AuthLayout } from "@/components/AuthLayout";
 import { Icon } from "@/lib/icons";
 import { api } from "@/auth/session";
+import { googleReturnURL } from "@/auth/google";
 
 const PW_RULES = [
   { test: (pw) => pw.length >= 15, label: "At least 15 characters" },
@@ -216,6 +217,14 @@ export default function SignUpScreen() {
           {loading ? "Creating account…" : "Create account"}
         </button>
       </form>
+
+      <button
+        type="button"
+        className="btn soft block"
+        onClick={() => window.location.assign(api.googleStartURL(googleReturnURL()))}
+      >
+        Sign up with Google
+      </button>
 
       <p className="auth-foot">
         Already have an account?{" "}

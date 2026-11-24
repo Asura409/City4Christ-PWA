@@ -5,7 +5,7 @@ import { Avatar } from "@/components/Avatar";
 import { hasCapability } from "../../js/access.js";
 import { useConfirmedAction } from "@/auth/identityConfirmation";
 import { TimedMessage } from "@/components/TimedMessage";
-import { changeChurchRole, getAdminMember, getAdminMemberAccessAudit, getChurchRoles, searchAdminMembers } from "./adminApi";
+import { changeChurchRole, getAccountModeration, getAdminMember, getAdminMemberAccessAudit, getChurchRoles, moderateAccount, searchAdminMembers } from "./adminApi";
 import { listMembers } from "./directoryApi";
 import "./admin-members.css";
 
@@ -51,6 +51,14 @@ export function AdminMemberSearch() {
   const [roleNotice, setRoleNotice] = useState("");
   const [roleToAssign, setRoleToAssign] = useState("staff");
   const [roleReason, setRoleReason] = useState("");
+  const [moderationAllowed, setModerationAllowed] = useState(false);
+  const [moderation, setModeration] = useState(null);
+  const [moderationAction, setModerationAction] = useState("suspend");
+  const [moderationUntil, setModerationUntil] = useState("");
+  const [moderationReason, setModerationReason] = useState("");
+  const [moderationBusy, setModerationBusy] = useState(false);
+  const [moderationError, setModerationError] = useState("");
+  const [moderationNotice, setModerationNotice] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -62,6 +70,7 @@ export function AdminMemberSearch() {
           const privileged = hasCapability(data, "roles.privileged.manage");
           setPrivilegedRoleAllowed(privileged);
           setRoleManageAllowed(privileged || hasCapability(data, "roles.operational.manage") || hasCapability(data, "roles.manage"));
+          setModerationAllowed(hasCapability(data, "accounts.moderate"));
         }
       })
       .catch((e) => { if (active) { setAllowed(false); setError(e.message); } });
@@ -118,9 +127,11 @@ export function AdminMemberSearch() {
     setDetailBusy(true); setDetailError(""); setSelected(null);
     setAuditEvents([]); setAuditCursor(""); setAuditError("");
     setRoles([]); setRoleError(""); setRoleNotice(""); setRoleReason("");
+    setModeration(null); setModerationError(""); setModerationNotice(""); setModerationReason(""); setModerationAction("suspend");
     try {
       const detail = await getAdminMember(id);
       setSelected(detail);
+      if (moderationAllowed) setModeration(await getAccountModeration(id));
       if (roleManageAllowed) {
         const currentRoles = await getChurchRoles(id);
         setRoles(currentRoles);
@@ -129,6 +140,19 @@ export function AdminMemberSearch() {
     }
     catch (e) { setDetailError(e.message); }
     finally { setDetailBusy(false); }
+  }
+
+  async function updateModeration(event) {
+    event.preventDefault();
+    if (!selected || !moderationReason.trim()) return;
+    setModerationBusy(true); setModerationError(""); setModerationNotice("");
+    try {
+      const body = { action: moderationAction, reason: moderationReason.trim() };
+      if (moderationAction === "suspend") body.suspendedUntil = new Date(moderationUntil).toISOString();
+      const next = await runConfirmed(() => moderateAccount(selected.id, body));
+      setModeration(next); setModerationReason(""); setModerationNotice(moderationAction === "ban" ? "Account permanently banned." : moderationAction === "restore" ? "Account restored." : "Account suspended.");
+    } catch (e) { setModerationError(e.message); }
+    finally { setModerationBusy(false); }
   }
 
   async function updateRole(event, revoke = false) {
@@ -185,7 +209,7 @@ export function AdminMemberSearch() {
   return (
     <section className="screen active admin-members" aria-label="Member administration">
       <h1>Member lookup</h1>
-      <p>All verified, active members are listed below. Use search to filter the roster, or load the next page.</p>
+      <p>All verified members are listed below, including restricted accounts. Use search to filter the roster, or load the next page.</p>
       {allowed === null && <p role="status">Checking member lookup access…</p>}
       {allowed === false && <p role="alert">{error || "You do not have permission to search member records."}</p>}
       {allowed && <>
@@ -198,7 +222,7 @@ export function AdminMemberSearch() {
         </form>
         {error && <p role="alert">{error}</p>}
         {busy && <p role="status">Searching members…</p>}
-        {!busy && !error && members.length === 0 && <p>{query ? "No matching members were found." : "No verified active members were found."}</p>}
+        {!busy && !error && members.length === 0 && <p>{query ? "No matching members were found." : "No verified members were found."}</p>}
         <div className="admin-member-table-wrap">
           <table className="admin-member-table">
             <caption className="sr-only">Member role administration</caption>
@@ -229,6 +253,18 @@ export function AdminMemberSearch() {
             <dd>{new Date(selected.joinedAt).toLocaleDateString("en-GB", { timeZone: UK_TIME_ZONE })}</dd>
           </dl>
           <p>Members manage their own names from My account.</p>
+          {moderationAllowed && <section className="admin-member-roles" aria-label="Account access controls">
+            <h3>Account access</h3>
+            <p>{moderation?.bannedAt ? "Permanently banned" : moderation?.suspendedUntil ? `Suspended until ${new Date(moderation.suspendedUntil).toLocaleString("en-GB")}` : "Active"}</p>
+            <form onSubmit={updateModeration}>
+              <label htmlFor="account-moderation-action">Action<select id="account-moderation-action" value={moderationAction} onChange={(e) => setModerationAction(e.target.value)}><option value="suspend">Suspend temporarily</option><option value="ban">Permanently ban</option><option value="restore">Restore access</option></select></label>
+              {moderationAction === "suspend" && <label htmlFor="account-moderation-until">Suspended until<input id="account-moderation-until" type="datetime-local" required value={moderationUntil} onChange={(e) => setModerationUntil(e.target.value)} /></label>}
+              <label htmlFor="account-moderation-reason">Reason<input id="account-moderation-reason" required maxLength={500} value={moderationReason} onChange={(e) => setModerationReason(e.target.value)} placeholder="Why is this action needed?" /></label>
+              <button className="btn gold" disabled={moderationBusy || !moderationReason.trim() || (moderationAction === "suspend" && !moderationUntil)}>{moderationBusy ? "Saving…" : "Apply access change"}</button>
+            </form>
+            <TimedMessage message={moderationNotice} /><TimedMessage tone="error" message={moderationError} />
+            <small>Applying a restriction immediately signs the account out of all devices.</small>
+          </section>}
           {roleManageAllowed && <section className="admin-member-roles" aria-label="Assign church role">
             <h3>Church roles</h3>
             {roles.length > 0 ? <ul>{roles.map((assignment) => <li key={`${assignment.role}:${assignment.scope}`}><span>{assignment.role.replaceAll("_", " ")}{assignment.scope ? ` · ${assignment.scope}` : ""}</span><button className="btn soft" type="button" disabled={roleBusy || !roleReason.trim()} onClick={() => void revokeRole(assignment.role, assignment.scope)}>Revoke</button></li>)}</ul> : <p>No elevated roles assigned.</p>}
