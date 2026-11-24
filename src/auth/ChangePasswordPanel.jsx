@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { TimedMessage } from "@/components/TimedMessage";
 import { api, useSession } from "./session";
 
@@ -85,8 +85,8 @@ export function ChangePasswordPanel({ hasPassword }) {
         </>
       ) : (
         <p>
-          This account does not have a local password. Continue using Google to
-          sign in.
+          This account does not have a local password. You can continue using
+          Google, or <Link to="/forgot-password">set a password using your verified email</Link>.
         </p>
       )}
     </section>
