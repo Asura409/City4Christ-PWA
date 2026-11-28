@@ -6,7 +6,7 @@ import { api } from "@/auth/session";
 import { googleReturnURL } from "@/auth/google";
 
 const PW_RULES = [
-  { test: (pw) => pw.length >= 15, label: "At least 15 characters" },
+  { test: (pw) => pw.length >= 8, label: "At least 8 characters" },
   { test: (pw) => /[A-Z]/.test(pw), label: "One uppercase letter" },
   { test: (pw) => /[0-9]/.test(pw), label: "One number" },
 ];
@@ -42,8 +42,8 @@ export default function SignUpScreen() {
     if (!e) return "Email is required.";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))
       return "Enter a valid email address.";
-    if (form.password.length < 15)
-      return "Password must be at least 15 characters.";
+    if (form.password.length < 8)
+      return "Password must be at least 8 characters.";
     if (form.password !== form.confirm) return "Passwords do not match.";
     return null;
   }

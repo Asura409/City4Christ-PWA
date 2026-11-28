@@ -25,8 +25,8 @@ export default function ResetPasswordScreen() {
       setError("This reset link is invalid or expired. Request a new one.");
       return;
     }
-    if (password.length < 15) {
-      setError("Your new password must be at least 15 characters.");
+    if (password.length < 8) {
+      setError("Your new password must be at least 8 characters.");
       return;
     }
     if (password !== confirm) {
@@ -56,9 +56,9 @@ export default function ResetPasswordScreen() {
       ) : (
         <form onSubmit={submit} noValidate>
           {error && <p className="auth-err" role="alert">{error}</p>}
-          <p>Use at least 15 characters. This link works once and expires after 15 minutes.</p>
-          <div className="auth-field"><label htmlFor="reset-password">New password</label><input id="reset-password" type="password" autoComplete="new-password" minLength={15} maxLength={1024} value={password} onChange={(event) => setPassword(event.target.value)} disabled={busy} required /></div>
-          <div className="auth-field"><label htmlFor="reset-confirm">Confirm new password</label><input id="reset-confirm" type="password" autoComplete="new-password" minLength={15} maxLength={1024} value={confirm} onChange={(event) => setConfirm(event.target.value)} disabled={busy} required /></div>
+          <p>Use at least 8 characters. This link works once and expires after 15 minutes.</p>
+          <div className="auth-field"><label htmlFor="reset-password">New password</label><input id="reset-password" type="password" autoComplete="new-password" minLength={8} maxLength={1024} value={password} onChange={(event) => setPassword(event.target.value)} disabled={busy} required /></div>
+          <div className="auth-field"><label htmlFor="reset-confirm">Confirm new password</label><input id="reset-confirm" type="password" autoComplete="new-password" minLength={8} maxLength={1024} value={confirm} onChange={(event) => setConfirm(event.target.value)} disabled={busy} required /></div>
           <button className="btn gold block" disabled={busy}>{busy ? "Saving password…" : "Save new password"}</button>
           <Link to="/login">Back to sign in</Link>
         </form>

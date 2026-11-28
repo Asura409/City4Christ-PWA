@@ -1,6 +1,6 @@
 import { RefreshButton } from "@/components/RefreshButton";
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { api } from "@/auth/session";
 import { hasCapability } from "../../js/access.js";
 import { PastorDirectory } from "@/pastoral/PastorDirectory";
@@ -12,6 +12,7 @@ import "@/pastoral/pastoral.css";
 
 export default function PastorsScreen() {
   const navigate = useNavigate();
+  const { pastorId } = useParams();
   const [revision, setRevision] = useState(0),
     [selected, setSelected] = useState(null),
     [pastor, setPastor] = useState(null),
@@ -79,7 +80,7 @@ export default function PastorsScreen() {
       <div className="pastoral-booking-layout">
         <div className="pastoral-booking-main">
           <section id="pastor-book" className={`pastoral-panel pastoral-panel-booking ${view === "book" ? "is-mobile-visible" : ""}`} aria-label="Book a pastor">
-            <PastorDirectory revision={revision} onSelect={choose} />
+            <PastorDirectory revision={revision} onSelect={choose} initialPastorId={pastorId} />
           </section>
 
           <section id="pastor-mine" className={`pastoral-panel pastoral-my-appointments ${view === "mine" ? "is-mobile-visible" : ""}`} aria-label="My pastor appointments">

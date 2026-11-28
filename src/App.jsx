@@ -193,6 +193,14 @@ export default function App() {
               }
             />
             <Route
+              path="/pastors/:pastorId"
+              element={
+                <ProtectedRoute>
+                  <PastorsScreen />
+                </ProtectedRoute>
+              }
+            />
+            <Route
               path="/pastors"
               element={
                 <ProtectedRoute>

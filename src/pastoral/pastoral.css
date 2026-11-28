@@ -674,3 +674,34 @@
   .pastoral-slot-row { flex-wrap: wrap; }
   .pastoral-slot-row .pastoral-slot-copy { flex: 1 1 100%; }
 }
+
+.pastoral-mode-seg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 14px 0; }
+.pastoral-mode-seg button { min-width: 0; white-space: normal; font-size: 11px; }
+.pastoral-duration-form { display: grid; gap: 7px; margin: 14px 0; }
+.pastoral-duration-form > label { color: var(--muted); font-size: 12px; font-weight: 700; }
+.pastoral-duration-row { display: flex; gap: 8px; align-items: center; }
+.pastoral-duration-row select { min-height: 42px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text); font: inherit; }
+.pastoral-date-builder, .pastoral-weekday-builder, .pastoral-window-list, .pastoral-preview, .pastoral-override { display: grid; gap: 10px; margin: 14px 0; }
+.pastoral-date-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.pastoral-date-list button { padding: 6px 9px; border-radius: 999px; background: #f1e7fb; color: #57316f; font-size: 11px; font-weight: 700; }
+.pastoral-quick-row { display: flex; flex-wrap: wrap; gap: 7px; }
+.pastoral-weekdays { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.pastoral-weekdays label { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 9px 5px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: #5b4268; font-size: 11px; font-weight: 700; }
+.pastoral-window-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; align-items: end; }
+.pastoral-window-row label { display: grid; gap: 5px; color: var(--muted); font-size: 11px; font-weight: 700; }
+.pastoral-window-row input { min-height: 42px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text); font: inherit; }
+.pastoral-preview { padding: 12px; border: 1px dashed #d8bfe8; border-radius: 12px; background: #fcf8ff; color: #4c315e; }
+.pastoral-preview p { margin: 0; white-space: pre-line; font-size: 12px; line-height: 1.5; }
+.pastoral-preview small { color: var(--muted); font-size: 11px; }
+.pastoral-override { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+.pastoral-override h3 { margin: 3px 0 5px; font-family: var(--serif); }
+.pastoral-override > div > p:not(.pastoral-eyebrow) { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.pastoral-override-form { display: grid; gap: 12px; margin-top: 14px; }
+.pastoral-override-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.pastoral-checkbox { display: flex; align-items: center; gap: 7px; color: #5b4268; font-size: 12px; font-weight: 700; }
+@media (max-width: 680px) {
+  .pastoral-mode-seg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pastoral-weekdays { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .pastoral-window-row { grid-template-columns: 1fr 1fr; }
+  .pastoral-window-row button { grid-column: 1 / -1; }
+}

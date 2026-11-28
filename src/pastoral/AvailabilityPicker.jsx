@@ -26,12 +26,12 @@ function timeLabel(value, timeZone) {
   return dayPart(value, timeZone, { hour: "2-digit", minute: "2-digit" });
 }
 
-function durationLabel(slot) {
-  const minutes = Math.round((new Date(slot.endsAt) - new Date(slot.startsAt)) / 60000);
-  return `${minutes} min`;
+function serviceEnd(slot, durationMinutes) {
+  return new Date(new Date(slot.startsAt).getTime() + durationMinutes * 60000);
 }
 
 export function AvailabilityPicker({ pastor, revision, onChange, onRequested }) {
+  const serviceMinutes = pastor.serviceDurationMinutes || 45;
   const range = useMemo(nextMonthRange, [pastor.id]);
   const state = usePastoralList(
     "/api/v1/pastors/" + encodeURIComponent(pastor.id) + "/availability?" + range,
@@ -145,10 +145,10 @@ export function AvailabilityPicker({ pastor, revision, onChange, onRequested }) 
               >
                 <span className="pastoral-slot-radio" aria-hidden="true" />
                 <span className="pastoral-slot-copy">
-                  <strong>{timeLabel(slot.startsAt, zoneOf(slot))} – {timeLabel(slot.endsAt, zoneOf(slot))}</strong>
-                  <span>With {pastor.firstName} {pastor.lastName}</span>
+                  <strong>{timeLabel(slot.startsAt, zoneOf(slot))} – {timeLabel(serviceEnd(slot, serviceMinutes), zoneOf(slot))}</strong>
+                  <span>With {pastor.firstName} {pastor.lastName} · reserves the full hour</span>
                 </span>
-                <span className="pastoral-slot-duration">{durationLabel(slot)}</span>
+                <span className="pastoral-slot-duration">{serviceMinutes} min</span>
               </button>
             ))}
           </div>

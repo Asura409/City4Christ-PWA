@@ -60,7 +60,7 @@ export default function PastorAvailabilityScreen() {
         </div>
       </header>
 
-      <AvailabilityEditor revision={revision} onChange={reload} listed={pastor.listed} />
+      <AvailabilityEditor revision={revision} onChange={reload} listed={pastor.listed} pastor={pastor} />
 
       <section className="pastor-dashboard-card pastor-tools-assigned">
         <BookingList assigned revision={revision} onChange={reload} />

@@ -33,7 +33,7 @@ test("real registration, OTP, secure refresh, profile, directory, publication an
     .fill(info.project.name);
   await register.getByLabel("Email", { exact: true }).fill(email);
   await register
-    .getByLabel("Password (at least 15 characters)", { exact: true })
+    .getByLabel("Password (at least 8 characters)", { exact: true })
     .fill(password);
   await register.getByLabel("Confirm password", { exact: true }).fill(password);
   await register
@@ -220,7 +220,7 @@ test("real email password recovery, single-use link and new-password login", asy
   const reset = page.getByRole("form", { name: "Reset password", exact: true });
   await expect(reset).toBeVisible();
   await reset
-    .getByLabel("New password (at least 15 characters)", { exact: true })
+    .getByLabel("New password (at least 8 characters)", { exact: true })
     .fill("replacement synthetic password");
   await reset
     .getByLabel("Confirm new password", { exact: true })
@@ -254,7 +254,7 @@ test("real email password recovery, single-use link and new-password login", asy
   ).toBeVisible({ timeout: 45000 });
   await page.goto(resetURL);
   await reset
-    .getByLabel("New password (at least 15 characters)", { exact: true })
+    .getByLabel("New password (at least 8 characters)", { exact: true })
     .fill("another synthetic password");
   await reset
     .getByLabel("Confirm new password", { exact: true })

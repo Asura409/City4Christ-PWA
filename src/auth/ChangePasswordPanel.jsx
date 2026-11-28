@@ -55,7 +55,7 @@ export function ChangePasswordPanel({ hasPassword }) {
             one.
           </p>
           <p>
-            Use at least 15 characters for your new password, up to 1,024 UTF-8
+            Use at least 8 characters for your new password, up to 1,024 UTF-8
             bytes.
           </p>
           <TimedMessage tone="error" message={error} />
@@ -72,7 +72,7 @@ export function ChangePasswordPanel({ hasPassword }) {
                   type="password"
                   autoComplete={autoComplete}
                   required
-                  minLength={name === "currentPassword" ? undefined : 15}
+                  minLength={name === "currentPassword" ? undefined : 8}
                   maxLength={1024}
                   disabled={busy}
                 />

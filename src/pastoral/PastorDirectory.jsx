@@ -1,9 +1,18 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { Avatar } from "@/components/Avatar";
 import { usePastoralList, ListState } from "./usePastoralList";
 
-export function PastorDirectory({ revision, onSelect }) {
+export function PastorDirectory({ revision, onSelect, initialPastorId = "" }) {
   const state = usePastoralList("/api/v1/pastors", revision);
+  const initialised = useRef(false);
+  useEffect(() => {
+    if (initialised.current || !initialPastorId) return;
+    const pastor = state.items.find((item) => item.id === initialPastorId);
+    if (pastor) {
+      initialised.current = true;
+      onSelect(pastor);
+    }
+  }, [initialPastorId, onSelect, state.items]);
   return (
     <section aria-label="Pastor directory">
       <div className="pastor-directory-head">

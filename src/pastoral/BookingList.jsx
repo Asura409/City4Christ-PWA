@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Avatar } from "@/components/Avatar";
 import { TimedMessage } from "@/components/TimedMessage";
+import { Link } from "react-router-dom";
 import { cancelAppointment, decideAppointment, dateLabel } from "./api";
 import { usePastoralList, ListState } from "./usePastoralList";
 
@@ -69,8 +70,13 @@ export function BookingList({ assigned = false, revision, onChange }) {
             </div>
             <div className="pastoral-appt-date">
               <span aria-hidden="true">▣</span>
-              <span>{dateLabel(booking.startsAt, booking.timeZone)} – {dateLabel(booking.endsAt, booking.timeZone)}</span>
+              <span>{dateLabel(booking.startsAt, booking.timeZone)} – {dateLabel(booking.serviceEndsAt || booking.endsAt, booking.timeZone)}</span>
             </div>
+            {booking.status === "reschedule_required" && (
+              <div className="pastoral-appt-actions">
+                <Link className="btn gold" to={`/pastors/${booking.pastorId}`}>Choose a new time</Link>
+              </div>
+            )}
             <div className="pastoral-appt-actions">
               {assigned && booking.status === "pending" && !started && (
                 <>
