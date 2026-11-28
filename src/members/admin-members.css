@@ -54,4 +54,33 @@
 .admin-audit-fields { display: flex; flex-wrap: wrap; gap: 5px; }
 .admin-audit-fields span { padding: 4px 7px; border-radius: 99px; color: #24784b; background: #e5f6eb; font-size: 10px; font-weight: 750; white-space: nowrap; }
 .admin-audit-table time { color: #806d8d; white-space: nowrap; }
-@media (max-width: 560px) { .admin-members-search-row { grid-template-columns: minmax(0, 1fr); } .admin-members-search-row .btn { width: 100%; } }
+.admin-dialog-backdrop { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 20px; background: rgba(25,14,38,.58); backdrop-filter: blur(3px); }
+.admin-dialog { display: flex; flex-direction: column; width: min(620px, 100%); max-height: min(90dvh, 780px); overflow: hidden; border: 1px solid #eadff0; border-radius: 22px; background: var(--surface); box-shadow: 0 22px 70px rgba(24,12,34,.32); }
+.admin-dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 22px 24px 16px; border-bottom: 1px solid #eee6f2; }
+.admin-dialog-header > div { min-width: 0; }
+.admin-dialog-eyebrow { margin: 0 0 4px; color: #806d8d; font-size: 10px; font-weight: 850; letter-spacing: .08em; text-transform: uppercase; }
+.admin-dialog-header h2 { margin: 0; color: var(--lav-ink); font-family: var(--serif); font-size: 25px; line-height: 1.2; }
+.admin-dialog-description { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+.admin-dialog-close { width: 36px; height: 36px; flex: none; border: 0; border-radius: 50%; color: var(--purple); background: var(--surface-2); font-size: 23px; line-height: 1; cursor: pointer; }
+.admin-dialog-close:hover { background: var(--line); }
+.admin-dialog-body { min-height: 0; padding: 20px 24px 24px; overflow-y: auto; overscroll-behavior: contain; }
+.admin-member-detail-list { display: grid; gap: 12px; margin: 0 0 16px; }
+.admin-member-detail-list > div { display: grid; gap: 3px; padding-bottom: 10px; border-bottom: 1px solid #eee6f2; }
+.admin-member-detail-list > div:last-child { padding-bottom: 0; border-bottom: 0; }
+.admin-member-detail-list dt { color: #806d8d; font-size: 10px; font-weight: 850; letter-spacing: .06em; text-transform: uppercase; }
+.admin-member-detail-list dd { margin: 0; color: var(--lav-ink); font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+.admin-member-detail-note { margin: 0; color: var(--muted); font-size: 13px; }
+.admin-dialog .admin-member-roles { margin-top: 0; padding-top: 0; border-top: 0; }
+.admin-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 20px; padding-top: 16px; border-top: 1px solid #eee6f2; }
+.admin-dialog-actions .btn { min-height: 40px; }
+.admin-dialog-back { margin-right: auto; }
+.admin-dialog .admin-audit-table-wrap { margin-top: 0; }
+@media (max-width: 560px) {
+  .admin-members-search-row { grid-template-columns: minmax(0, 1fr); }
+  .admin-members-search-row .btn { width: 100%; }
+  .admin-dialog-backdrop { align-items: end; padding: 0; }
+  .admin-dialog { width: 100%; max-height: 92dvh; border-radius: 24px 24px 0 0; }
+  .admin-dialog-header, .admin-dialog-body { padding-inline: 20px; }
+  .admin-dialog-actions .btn { flex: 1 1 auto; }
+  .admin-dialog-back { margin-right: 0; }
+}

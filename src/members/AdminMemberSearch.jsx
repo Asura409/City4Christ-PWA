@@ -1,12 +1,11 @@
 import { UK_TIME_ZONE } from "../../js/time.js";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 import { api } from "@/auth/session";
 import { Avatar } from "@/components/Avatar";
 import { hasCapability } from "../../js/access.js";
 import { useConfirmedAction } from "@/auth/identityConfirmation";
 import { TimedMessage } from "@/components/TimedMessage";
 import { changeChurchRole, getAccountModeration, getAdminMember, getAdminMemberAccessAudit, getChurchRoles, moderateAccount, searchAdminMembers } from "./adminApi";
-import { listMembers } from "./directoryApi";
 import "./admin-members.css";
 
 const PRIVILEGED_ROLE_OPTIONS = [
@@ -23,7 +22,67 @@ function readableRole(role) {
 
 function memberRoleLabels(member, roleByMember) {
   const roles = roleByMember[member.id] || (Array.isArray(member.roles) ? member.roles : (member.role ? [member.role] : []));
-  return roles.map((role) => typeof role === "string" ? role : role.role).filter(Boolean).map(readableRole);
+  return [...new Set(roles.map((role) => typeof role === "string" ? role : role.role).filter(Boolean).map(readableRole))];
+}
+
+function AdminDialog({ title, eyebrow, description, onClose, children }) {
+  const titleId = useId();
+  const dialogRef = useRef(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+
+  useEffect(() => {
+    const previousFocus = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    const dialog = dialogRef.current;
+    const focusable = () => dialog?.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])') || [];
+    const first = focusable()[0];
+    document.body.style.overflow = "hidden";
+    (first || dialog)?.focus();
+
+    function handleKey(event) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeRef.current();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const items = focusable();
+      if (!items.length) return;
+      const firstItem = items[0];
+      const lastItem = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === firstItem) {
+        event.preventDefault();
+        lastItem.focus();
+      } else if (!event.shiftKey && document.activeElement === lastItem) {
+        event.preventDefault();
+        firstItem.focus();
+      }
+    }
+
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("keydown", handleKey);
+      document.body.style.overflow = previousOverflow;
+      if (previousFocus instanceof HTMLElement) previousFocus.focus();
+    };
+  }, []);
+
+  return (
+    <div className="admin-dialog-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) closeRef.current(); }}>
+      <section ref={dialogRef} className="admin-dialog" role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
+        <header className="admin-dialog-header">
+          <div>
+            {eyebrow && <p className="admin-dialog-eyebrow">{eyebrow}</p>}
+            <h2 id={titleId}>{title}</h2>
+            {description && <p className="admin-dialog-description">{description}</p>}
+          </div>
+          <button type="button" className="admin-dialog-close" aria-label="Close dialog" onClick={() => closeRef.current()}>×</button>
+        </header>
+        <div className="admin-dialog-body">{children}</div>
+      </section>
+    </div>
+  );
 }
 
 export function AdminMemberSearch() {
@@ -38,6 +97,7 @@ export function AdminMemberSearch() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [selected, setSelected] = useState(null);
+  const [panel, setPanel] = useState(null);
   const [roleByMember, setRoleByMember] = useState({});
   const [detailBusy, setDetailBusy] = useState(false);
   const [detailError, setDetailError] = useState("");
@@ -99,9 +159,7 @@ export function AdminMemberSearch() {
     const timer = setTimeout(async () => {
       setBusy(true); setError(""); setMembers([]); setCursor(""); setSelected(null); setDetailError("");
       try {
-        const page = trimmed
-          ? await searchAdminMembers(trimmed, { signal: controller.signal })
-          : await listMembers({ limit: 50, signal: controller.signal });
+        const page = await searchAdminMembers(trimmed, { signal: controller.signal });
         setMembers(page.members); setCursor(page.nextCursor);
       } catch (e) {
         if (e.name !== "AbortError") setError(e.message);
@@ -115,16 +173,14 @@ export function AdminMemberSearch() {
   async function more() {
     setBusy(true); setError("");
     try {
-      const page = query.trim()
-        ? await searchAdminMembers(query, { cursor })
-        : await listMembers({ limit: 50, cursor });
+      const page = await searchAdminMembers(query, { cursor });
       setMembers((current) => [...current, ...page.members]); setCursor(page.nextCursor);
     } catch (e) { setError(e.message); }
     finally { setBusy(false); }
   }
 
-  async function showDetails(id) {
-    setDetailBusy(true); setDetailError(""); setSelected(null);
+  async function showDetails(id, initialPanel = "details") {
+    setDetailBusy(true); setDetailError(""); setSelected(null); setPanel(null);
     setAuditEvents([]); setAuditCursor(""); setAuditError("");
     setRoles([]); setRoleError(""); setRoleNotice(""); setRoleReason("");
     setModeration(null); setModerationError(""); setModerationNotice(""); setModerationReason(""); setModerationAction("suspend");
@@ -137,9 +193,16 @@ export function AdminMemberSearch() {
         setRoles(currentRoles);
         setRoleByMember((current) => ({ ...current, [id]: currentRoles }));
       }
+      setPanel(initialPanel);
     }
     catch (e) { setDetailError(e.message); }
     finally { setDetailBusy(false); }
+  }
+
+  function closeDetails() {
+    setPanel(null);
+    setSelected(null);
+    setDetailError("");
   }
 
   async function updateModeration(event) {
@@ -237,69 +300,107 @@ export function AdminMemberSearch() {
                   </div>
                 </td>
                 <td><div className="admin-member-role-list">{rolesForMember.length ? rolesForMember.map((role) => <span className="admin-member-role" key={role}>{role}</span>) : <span className="admin-member-role member">Member</span>}</div></td>
-                <td><div className="admin-member-actions"><button type="button" className="btn soft" disabled={detailBusy} onClick={() => showDetails(member.id)}>View details</button>{roleManageAllowed && <button type="button" className="btn gold" disabled={detailBusy} onClick={() => showDetails(member.id)}>Assign role</button>}</div></td>
+                <td><div className="admin-member-actions"><button type="button" className="btn soft" disabled={detailBusy} onClick={() => showDetails(member.id)}>View member details</button>{roleManageAllowed && <button type="button" className="btn gold" disabled={detailBusy} onClick={() => showDetails(member.id, "roles")}>Assign role</button>}</div></td>
               </tr>;
             })}</tbody>
           </table>
         </div>
         {detailBusy && <p role="status">Loading member details…</p>}
         {detailError && <p role="alert">{detailError}</p>}
-        {selected && <section className="auth-card" aria-label="Member details">
-          <h2>{selected.firstName} {selected.lastName}</h2>
-          <dl>
-            <dt>Email</dt>
-            <dd>{selected.email}</dd>
-            <dt>Joined</dt>
-            <dd>{new Date(selected.joinedAt).toLocaleDateString("en-GB", { timeZone: UK_TIME_ZONE })}</dd>
-          </dl>
-          <p>Members manage their own names from My account.</p>
-          {moderationAllowed && <section className="admin-member-roles" aria-label="Account access controls">
-            <h3>Account access</h3>
+        {selected && panel === "details" && <AdminDialog
+          title={`${selected.firstName} ${selected.lastName}`}
+          eyebrow="Member details"
+          description="Member contact details and administrative actions."
+          onClose={closeDetails}
+        >
+          <section className="admin-member-detail" role="region" aria-label="Member details">
+            <dl className="admin-member-detail-list">
+              <div><dt>Email</dt><dd>{selected.email}</dd></div>
+              <div><dt>Joined</dt><dd>{new Date(selected.joinedAt).toLocaleDateString("en-GB", { timeZone: UK_TIME_ZONE })}</dd></div>
+              {moderation && <div><dt>Account status</dt><dd>{moderation.bannedAt ? "Permanently banned" : moderation.suspendedUntil ? `Suspended until ${new Date(moderation.suspendedUntil).toLocaleString("en-GB")}` : "Active"}</dd></div>}
+            </dl>
+            <p className="admin-member-detail-note">Members manage their own names from My account.</p>
+            <div className="admin-dialog-actions">
+              {moderationAllowed && <button type="button" className="btn gold" onClick={() => setPanel("moderation")}>Manage account access</button>}
+              {roleManageAllowed && <button type="button" className="btn soft" onClick={() => setPanel("roles")}>Manage church roles</button>}
+              {auditAllowed && <button type="button" className="btn soft" onClick={() => { setPanel("audit"); void showAudit(selected.id); }}>Review member record history</button>}
+            </div>
+          </section>
+        </AdminDialog>}
+
+        {selected && panel === "moderation" && <AdminDialog
+          title="Account access"
+          eyebrow={selected.firstName + " " + selected.lastName}
+          description="Suspend, ban, or restore this member's access."
+          onClose={closeDetails}
+        >
+          <section className="admin-member-roles" aria-label="Account access controls">
             <p>{moderation?.bannedAt ? "Permanently banned" : moderation?.suspendedUntil ? `Suspended until ${new Date(moderation.suspendedUntil).toLocaleString("en-GB")}` : "Active"}</p>
             <form onSubmit={updateModeration}>
               <label htmlFor="account-moderation-action">Action<select id="account-moderation-action" value={moderationAction} onChange={(e) => setModerationAction(e.target.value)}><option value="suspend">Suspend temporarily</option><option value="ban">Permanently ban</option><option value="restore">Restore access</option></select></label>
               {moderationAction === "suspend" && <label htmlFor="account-moderation-until">Suspended until<input id="account-moderation-until" type="datetime-local" required value={moderationUntil} onChange={(e) => setModerationUntil(e.target.value)} /></label>}
               <label htmlFor="account-moderation-reason">Reason<input id="account-moderation-reason" required maxLength={500} value={moderationReason} onChange={(e) => setModerationReason(e.target.value)} placeholder="Why is this action needed?" /></label>
-              <button className="btn gold" disabled={moderationBusy || !moderationReason.trim() || (moderationAction === "suspend" && !moderationUntil)}>{moderationBusy ? "Saving…" : "Apply access change"}</button>
+              <TimedMessage message={moderationNotice} /><TimedMessage tone="error" message={moderationError} />
+              <small>Applying a restriction immediately signs the account out of all devices.</small>
+              <div className="admin-dialog-actions">
+                <button type="button" className="btn soft admin-dialog-back" onClick={() => setPanel("details")}>Back</button>
+                <button className="btn gold" disabled={moderationBusy || !moderationReason.trim() || (moderationAction === "suspend" && !moderationUntil)}>{moderationBusy ? "Saving…" : "Apply access change"}</button>
+              </div>
             </form>
-            <TimedMessage message={moderationNotice} /><TimedMessage tone="error" message={moderationError} />
-            <small>Applying a restriction immediately signs the account out of all devices.</small>
-          </section>}
-          {roleManageAllowed && <section className="admin-member-roles" aria-label="Assign church role">
-            <h3>Church roles</h3>
+          </section>
+        </AdminDialog>}
+
+        {selected && panel === "roles" && <AdminDialog
+          title="Church roles"
+          eyebrow={selected.firstName + " " + selected.lastName}
+          description="Assign or revoke a church responsibility."
+          onClose={closeDetails}
+        >
+          <section className="admin-member-roles" aria-label="Assign church role">
             {roles.length > 0 ? <ul>{roles.map((assignment) => <li key={`${assignment.role}:${assignment.scope}`}><span>{assignment.role.replaceAll("_", " ")}{assignment.scope ? ` · ${assignment.scope}` : ""}</span><button className="btn soft" type="button" disabled={roleBusy || !roleReason.trim()} onClick={() => void revokeRole(assignment.role, assignment.scope)}>Revoke</button></li>)}</ul> : <p>No elevated roles assigned.</p>}
             <form onSubmit={(event) => updateRole(event)}>
               <label htmlFor="admin-member-role">Role<select id="admin-member-role" value={roleToAssign} onChange={(event) => setRoleToAssign(event.target.value)}>{(privilegedRoleAllowed ? [...PRIVILEGED_ROLE_OPTIONS, ...OPERATIONAL_ROLE_OPTIONS] : OPERATIONAL_ROLE_OPTIONS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
               <label htmlFor="admin-member-role-reason">Reason<input id="admin-member-role-reason" required maxLength={500} value={roleReason} onChange={(event) => setRoleReason(event.target.value)} placeholder="Why is this role needed?" /></label>
-              <button className="btn gold" disabled={roleBusy || !roleReason.trim()}>{roleBusy ? "Saving…" : "Assign role"}</button>
+              <TimedMessage message={roleNotice} />
+              <TimedMessage tone="error" message={roleError} />
+              <small>Protected roles also require the selected member to have verified MFA. You will be asked to confirm when you save.</small>
+              <div className="admin-dialog-actions">
+                <button type="button" className="btn soft admin-dialog-back" onClick={() => setPanel("details")}>Back</button>
+                <button className="btn gold" disabled={roleBusy || !roleReason.trim()}>{roleBusy ? "Saving…" : "Assign role"}</button>
+              </div>
             </form>
-            <TimedMessage message={roleNotice} />
-            <TimedMessage tone="error" message={roleError} />
-            <small>Protected roles also require the selected member to have verified MFA. You will be asked to confirm when you save.</small>
-          </section>}
-          {auditAllowed && <>
-            <button className="btn soft" disabled={auditBusy} onClick={() => showAudit(selected.id)}>Review member record history</button>
+          </section>
+        </AdminDialog>}
+
+        {selected && panel === "audit" && <AdminDialog
+          title="Member record history"
+          eyebrow={selected.firstName + " " + selected.lastName}
+          description="Review who accessed this member's sensitive record and why."
+          onClose={closeDetails}
+        >
+          <section aria-label="Member email access history">
             {auditBusy && <p role="status">Loading access history…</p>}
             {auditError && <p role="alert">{auditError}</p>}
-            {auditEvents.length > 0 && <section aria-label="Member email access history">
-              <h3>Member record history</h3>
-              <div className="admin-audit-table-wrap">
-                <table className="admin-audit-table">
-                  <caption className="sr-only">Member record access history</caption>
-                  <thead><tr><th scope="col">Action</th><th scope="col">Staff account</th><th scope="col">Fields accessed</th><th scope="col">Reason</th><th scope="col">Date</th></tr></thead>
-                  <tbody>{auditEvents.map((event) => <tr key={event.id}>
-                    <td><span className="admin-audit-action">{event.action.replaceAll("_", " ")}</span></td>
-                    <td><code>{event.actorId}</code></td>
-                    <td><div className="admin-audit-fields">{event.sensitiveFields.map((field) => <span key={field}>{field}</span>)}</div></td>
-                    <td>{event.reason || "—"}</td>
-                    <td><time dateTime={event.occurredAt}>{new Date(event.occurredAt).toLocaleString("en-GB", { timeZone: UK_TIME_ZONE })}</time></td>
-                  </tr>)}</tbody>
-                </table>
-              </div>
+            {!auditBusy && !auditError && auditEvents.length === 0 && <p>No record access history was found.</p>}
+            {auditEvents.length > 0 && <div className="admin-audit-table-wrap">
+              <table className="admin-audit-table">
+                <caption className="sr-only">Member record access history</caption>
+                <thead><tr><th scope="col">Action</th><th scope="col">Staff account</th><th scope="col">Fields accessed</th><th scope="col">Reason</th><th scope="col">Date</th></tr></thead>
+                <tbody>{auditEvents.map((event) => <tr key={event.id}>
+                  <td><span className="admin-audit-action">{event.action.replaceAll("_", " ")}</span></td>
+                  <td><code>{event.actorId}</code></td>
+                  <td><div className="admin-audit-fields">{event.sensitiveFields.map((field) => <span key={field}>{field}</span>)}</div></td>
+                  <td>{event.reason || "—"}</td>
+                  <td><time dateTime={event.occurredAt}>{new Date(event.occurredAt).toLocaleString("en-GB", { timeZone: UK_TIME_ZONE })}</time></td>
+                </tr>)}</tbody>
+              </table>
+            </div>}
+            <div className="admin-dialog-actions">
+              <button type="button" className="btn soft admin-dialog-back" onClick={() => setPanel("details")}>Back</button>
               {auditCursor && <button className="btn soft" disabled={auditBusy} onClick={() => showAudit(selected.id, auditCursor)}>Load more access history</button>}
-            </section>}
-          </>}
-        </section>}
+            </div>
+          </section>
+        </AdminDialog>}
         {cursor && <button className="btn soft" disabled={busy} onClick={more}>Load more members</button>}
       </>}
     </section>
