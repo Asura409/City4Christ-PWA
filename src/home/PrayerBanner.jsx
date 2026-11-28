@@ -34,7 +34,7 @@ function schedule(now, testStart = 0) {
   const breaks = [-1, 0].map((offset) => {
     const month = new Date(Date.UTC(monthStart.getUTCFullYear(), monthStart.getUTCMonth() + offset, 1));
     const glory = wallDate({ year: month.getUTCFullYear(), month: month.getUTCMonth(), day: lastFriday(month.getUTCFullYear(), month.getUTCMonth()) });
-    return { start: glory + 24 * 60 * 60 * 1000, end: glory + 8 * 24 * 60 * 60 * 1000 };
+    return { start: glory + 24 * 60 * 60 * 1000, end: glory + 11 * 24 * 60 * 60 * 1000 };
   });
   const currentBreak = breaks.find(({ start, end }) => today >= start && today < end);
   const inBreak = Boolean(currentBreak);
@@ -85,7 +85,7 @@ export function PrayerBanner() {
     <div className="prayer-banner-copy">
       <span className="prayer-banner-kicker">PRAY WITH US · ZOOM</span>
       <h2>{live ? "We’re praying together now" : onBreak ? "Church break after Glory Night" : "Pray with us tonight"}</h2>
-      <p>{live ? "Join the prayer room before 10:00 PM." : onBreak ? "Regular church activities resume after this week-long break." : "Next session"}</p>
+      <p>{live ? "Join the prayer room before 10:00 PM." : onBreak ? "Regular church activities resume on the second Tuesday." : "Next session"}</p>
     </div>
     {live || earlyJoin ? <div className="prayer-banner-next"><strong aria-live="polite">{live ? "Live now" : `Starts in ${formatCountdown(state.remaining)}`}</strong><a className="btn gold prayer-banner-action" href={ZOOM_URL} target="_blank" rel="noreferrer">{live ? "Join Zoom" : "Join early"}</a></div> : <div className="prayer-banner-next"><strong aria-live="polite">{onBreak ? `Resumes in ${formatCountdown(state.remaining)}` : formatCountdown(state.remaining)}</strong>{!onBreak && typeof Notification !== "undefined" && Notification.permission !== "granted" && <button type="button" onClick={enableReminders}>Enable reminders</button>}</div>}
   </section>;
