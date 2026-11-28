@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { formatCountdown } from "@/lib/countdown";
 
 const TIME_ZONE = "Africa/Lagos";
 const ZOOM_URL = "https://us02web.zoom.us/j/7727715697?pwd=a0w2RzVSZFhmQWwxVVJmeTdZdW5Cdz09";
@@ -47,14 +48,6 @@ function schedule(now, testStart = 0) {
   return { state: "upcoming", remaining: wallDate({ ...nextParts, hour: 21 }) - now.getTime(), next: wallDate({ ...nextParts, hour: 21 }) };
 }
 
-function countdown(ms) {
-  const total = Math.max(0, Math.floor(ms / 1000));
-  const hours = Math.floor(total / 3600);
-  const minutes = Math.floor((total % 3600) / 60);
-  const seconds = total % 60;
-  return `${String(hours).padStart(2, "0")}h ${String(minutes).padStart(2, "0")}m ${String(seconds).padStart(2, "0")}s`;
-}
-
 export function PrayerBanner() {
   const [now, setNow] = useState(() => new Date());
   const notified = useRef(new Set());
@@ -94,6 +87,6 @@ export function PrayerBanner() {
       <h2>{live ? "We’re praying together now" : onBreak ? "Church break after Glory Night" : "Pray with us tonight"}</h2>
       <p>{live ? "Join the prayer room before 10:00 PM." : onBreak ? "Regular church activities resume after this week-long break." : "Next session"}</p>
     </div>
-    {live || earlyJoin ? <div className="prayer-banner-next"><strong aria-live="polite">{live ? "Live now" : `Starts in ${countdown(state.remaining)}`}</strong><a className="btn gold prayer-banner-action" href={ZOOM_URL} target="_blank" rel="noreferrer">{live ? "Join Zoom" : "Join early"}</a></div> : <div className="prayer-banner-next"><strong aria-live="polite">{onBreak ? `Resumes in ${countdown(state.remaining)}` : countdown(state.remaining)}</strong>{!onBreak && typeof Notification !== "undefined" && Notification.permission !== "granted" && <button type="button" onClick={enableReminders}>Enable reminders</button>}</div>}
+    {live || earlyJoin ? <div className="prayer-banner-next"><strong aria-live="polite">{live ? "Live now" : `Starts in ${formatCountdown(state.remaining)}`}</strong><a className="btn gold prayer-banner-action" href={ZOOM_URL} target="_blank" rel="noreferrer">{live ? "Join Zoom" : "Join early"}</a></div> : <div className="prayer-banner-next"><strong aria-live="polite">{onBreak ? `Resumes in ${formatCountdown(state.remaining)}` : formatCountdown(state.remaining)}</strong>{!onBreak && typeof Notification !== "undefined" && Notification.permission !== "granted" && <button type="button" onClick={enableReminders}>Enable reminders</button>}</div>}
   </section>;
 }

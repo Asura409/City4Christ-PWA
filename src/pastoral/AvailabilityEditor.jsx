@@ -291,7 +291,13 @@ export function AvailabilityEditor({ revision, onChange, listed = true, pastor }
             <div><p className="pastoral-eyebrow">LIVE SCHEDULE</p><h3>Generated hourly slots</h3></div>
             <span className="pastoral-count">{state.items.length}</span>
           </div>
-          {rules && <p className="pastor-muted">{rules.weekly.length} weekly rule{rules.weekly.length === 1 ? "" : "s"} · {rules.dates.length} dated window{rules.dates.length === 1 ? "" : "s"} · {rules.overrides.length} override{rules.overrides.length === 1 ? "" : "s"}</p>}
+          {rules && (
+            <p className="pastor-muted">
+              {(rules.weekly || []).length} weekly rule{(rules.weekly || []).length === 1 ? "" : "s"} ·{" "}
+              {(rules.dates || []).length} dated window{(rules.dates || []).length === 1 ? "" : "s"} ·{" "}
+              {(rules.overrides || []).length} override{(rules.overrides || []).length === 1 ? "" : "s"}
+            </p>
+          )}
           {!state.busy && !state.error && !state.items.length && <p className="pastor-muted">No slots generated in the next 30 days.</p>}
           {state.items.map((slot) => (
             <div className="pastoral-slot-row" key={slot.id}>
