@@ -1,7 +1,10 @@
 import { api } from "@/auth/session";
 import { UK_TIME_ZONE } from "../../js/time.js";
-export const requestAppointment = (slotId) =>
-  api.request("/api/v1/pastor-bookings", { method: "POST", body: { slotId } });
+export const requestAppointment = (slotId, memberNote = "") =>
+  api.request("/api/v1/pastor-bookings", {
+    method: "POST",
+    body: { slotId, ...(memberNote.trim() ? { memberNote } : {}) },
+  });
 export const cancelAppointment = (id) =>
   api.request("/api/v1/pastor-bookings/" + encodeURIComponent(id), {
     method: "DELETE",
@@ -10,6 +13,11 @@ export const decideAppointment = (id, status, version) =>
   api.request("/api/v1/me/pastoral/bookings/" + encodeURIComponent(id), {
     method: "PATCH",
     body: { status, version },
+  });
+export const updatePastorNote = (id, pastorNote, version) =>
+  api.request("/api/v1/me/pastoral/bookings/" + encodeURIComponent(id) + "/note", {
+    method: "PATCH",
+    body: { pastorNote, version },
   });
 export const createSlot = (body) =>
   api.request("/api/v1/me/pastoral/availability", { method: "POST", body });

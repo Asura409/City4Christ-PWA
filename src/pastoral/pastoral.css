@@ -156,6 +156,17 @@
 .pastor-bio { margin: 0; color: #7c6a88; font-size: 11.5px; line-height: 1.45; }
 .pastor-card .btn { margin-top: 2px; min-height: 40px; font-size: 12px; }
 .pastor-directory-note { margin-top: 12px; }
+.pastoral-note-field { display: grid; gap: 6px; margin: 14px 0; }
+.pastoral-note-field > span { color: var(--lav-ink); font-size: 13px; font-weight: 750; }
+.pastoral-note-field textarea, .pastoral-private-note textarea { width: 100%; min-height: 78px; padding: 10px 12px; resize: vertical; border: 1px solid #d8bfe8; border-radius: 12px; background: #fff; color: #2d1c37; font: inherit; line-height: 1.45; }
+.pastoral-note-field textarea:focus, .pastoral-private-note textarea:focus { border-color: var(--purple); outline: none; box-shadow: 0 0 0 3px rgba(123,70,201,.14); }
+.pastoral-note-field small, .pastoral-private-note small { color: #806d8d; font-size: 11px; }
+.pastoral-appt-note { display: grid; gap: 4px; margin-top: 10px; padding: 10px 12px; border: 1px solid #eadff0; border-radius: 10px; background: #faf6fd; }
+.pastoral-appt-note strong { color: #634b70; font-size: 10px; font-weight: 850; letter-spacing: .06em; text-transform: uppercase; }
+.pastoral-appt-note p { margin: 0; color: #4f3560; font-size: 13px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.pastoral-private-note { display: grid; gap: 6px; margin-top: 12px; padding-top: 12px; border-top: 1px solid #eadff0; }
+.pastoral-private-note > label { color: #634b70; font-size: 13px; font-weight: 750; }
+.pastoral-private-note > .btn { justify-self: start; min-height: 36px; padding: 7px 10px; font-size: 11px; }
 .pastor-muted { color: #8a7a95; font-size: 11.5px; line-height: 1.5; }
 
 /* Booking layout and drawer */

@@ -1,9 +1,55 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Avatar } from "@/components/Avatar";
 import { TimedMessage } from "@/components/TimedMessage";
 import { Link } from "react-router-dom";
-import { cancelAppointment, decideAppointment, dateLabel } from "./api";
+import { cancelAppointment, decideAppointment, dateLabel, updatePastorNote } from "./api";
 import { usePastoralList, ListState } from "./usePastoralList";
+
+function PastorNoteEditor({ booking, onSaved }) {
+  const [note, setNote] = useState(booking.pastorNote || "");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    setNote(booking.pastorNote || "");
+  }, [booking.id, booking.pastorNote]);
+
+  async function save(event) {
+    event.preventDefault();
+    setBusy(true);
+    setMessage("");
+    setError("");
+    try {
+      await updatePastorNote(booking.id, note, booking.version);
+      setMessage("Private note saved.");
+      onSaved();
+    } catch (cause) {
+      setError(cause.message || "Could not save the private note.");
+      if (cause.status === 409) onSaved();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className="pastoral-private-note" onSubmit={save}>
+      <label htmlFor={`pastor-note-${booking.id}`}>Private pastoral note</label>
+      <textarea
+        id={`pastor-note-${booking.id}`}
+        maxLength={2000}
+        value={note}
+        onChange={(event) => setNote(event.target.value)}
+        placeholder="Notes for your own follow-up. Members cannot see this."
+        disabled={busy}
+      />
+      <small>{note.length}/2000 · Only you can see this note.</small>
+      <TimedMessage message={message} />
+      <TimedMessage tone="error" message={error} />
+      <button className="btn soft" type="submit" disabled={busy}>{busy ? "Saving…" : "Save private note"}</button>
+    </form>
+  );
+}
 
 export function BookingList({ assigned = false, revision, onChange }) {
   const state = usePastoralList(
@@ -72,6 +118,13 @@ export function BookingList({ assigned = false, revision, onChange }) {
               <span aria-hidden="true">▣</span>
               <span>{dateLabel(booking.startsAt, booking.timeZone)} – {dateLabel(booking.serviceEndsAt || booking.endsAt, booking.timeZone)}</span>
             </div>
+            {booking.memberNote && (
+              <div className="pastoral-appt-note">
+                <strong>{assigned ? "Member’s note" : "Your note"}</strong>
+                <p>{booking.memberNote}</p>
+              </div>
+            )}
+            {assigned && <PastorNoteEditor booking={booking} onSaved={onChange} />}
             {booking.status === "reschedule_required" && (
               <div className="pastoral-appt-actions">
                 <Link className="btn gold" to={`/pastors/${booking.pastorId}`}>Choose a new time</Link>

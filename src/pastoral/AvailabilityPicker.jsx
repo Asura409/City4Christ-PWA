@@ -41,7 +41,8 @@ export function AvailabilityPicker({ pastor, revision, onChange, onRequested }) 
     [message, setMessage] = useState(""),
     [error, setError] = useState(""),
     [activeDay, setActiveDay] = useState(""),
-    [selectedId, setSelectedId] = useState("");
+    [selectedId, setSelectedId] = useState(""),
+    [note, setNote] = useState("");
 
   const groups = useMemo(() => {
     const map = new Map();
@@ -87,11 +88,12 @@ export function AvailabilityPicker({ pastor, revision, onChange, onRequested }) 
     setMessage("");
     setError("");
     try {
-      await requestAppointment(selectedId);
-      const note = "Request sent. Awaiting pastor approval.";
-      setMessage(note);
+      await requestAppointment(selectedId, note);
+      const confirmation = "Request sent. Awaiting pastor approval.";
+      setNote("");
+      setMessage(confirmation);
       onChange();
-      onRequested?.(note);
+      onRequested?.(confirmation);
     } catch (e) {
       setError(e.message);
     } finally {
@@ -152,6 +154,18 @@ export function AvailabilityPicker({ pastor, revision, onChange, onRequested }) 
               </button>
             ))}
           </div>
+          <label className="pastoral-note-field" htmlFor="pastoral-member-note">
+            <span>Note for the pastor (optional)</span>
+            <textarea
+              id="pastoral-member-note"
+              maxLength={1000}
+              value={note}
+              onChange={(event) => setNote(event.target.value)}
+              placeholder="Share anything that would help the pastor prepare."
+              disabled={busy}
+            />
+            <small>{note.length}/1000 · Visible only to you and the selected pastor.</small>
+          </label>
           <button className="btn gold pastoral-request-cta" type="button" disabled={busy || !selectedId} onClick={reserve}>
             {busy ? "Requesting…" : "Request appointment"}
           </button>
