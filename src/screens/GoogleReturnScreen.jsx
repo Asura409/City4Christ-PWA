@@ -2,7 +2,7 @@ import React, { useEffect } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { AuthLayout } from "@/components/AuthLayout";
 import { useSession } from "@/auth/session";
-import { googleErrorMessage } from "@/auth/google";
+import { googleErrorMessage, takeGoogleSignInReturn } from "@/auth/google";
 import { LoadingSpinner } from "../components/LoadingSpinner";
 
 export default function GoogleReturnScreen() {
@@ -12,6 +12,9 @@ export default function GoogleReturnScreen() {
   const failure = params.get("auth_error");
   const linking = params.get("intent") === "link";
   const reauthenticated = params.get("reauthentication") === "complete";
+  const [signInReturn] = React.useState(() =>
+    linking || reauthenticated ? null : takeGoogleSignInReturn(),
+  );
   const [returnTo] = React.useState(() => {
     if (!reauthenticated) return "";
     try {
@@ -29,9 +32,9 @@ export default function GoogleReturnScreen() {
   useEffect(() => {
     if (!failure && !loading && profile) {
       if (reauthenticated && returnTo) navigate(returnTo, { replace: true });
-      else navigate(linking ? "/profile" : "/home", { replace: true });
+      else navigate(linking ? "/profile" : signInReturn || "/home", { replace: true });
     }
-  }, [failure, loading, profile, linking, navigate, reauthenticated, returnTo]);
+  }, [failure, loading, profile, linking, navigate, reauthenticated, returnTo, signInReturn]);
   return (
     <AuthLayout title="Google sign-in">
       {failure ? (
@@ -45,7 +48,7 @@ export default function GoogleReturnScreen() {
         </p>
       ) : null}
       {(!loading || failure) && (
-        <Link to={profile ? (reauthenticated && returnTo ? returnTo : "/profile") : "/login"}>
+        <Link to={profile ? (reauthenticated && returnTo ? returnTo : "/profile") : "/login"} state={{ from: signInReturn }}>
           {profile ? (reauthenticated && returnTo ? "Return to your previous screen" : "Back to profile") : "Back to sign in"}
         </Link>
       )}

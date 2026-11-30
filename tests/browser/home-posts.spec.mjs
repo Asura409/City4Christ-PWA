@@ -1,6 +1,83 @@
 import { test, expect } from "@playwright/test";
 import { mocked } from "./fixtures/api.mjs";
 
+test("a first-time visitor can browse the feed and return after signing in", async ({ page }) => {
+  const { calls } = await mocked(page);
+  await page.goto("/");
+  await expect(page).toHaveURL(/#\/home$/);
+  const prompt = page.getByRole("dialog", { name: "Want to see more?" });
+  await expect(prompt).toBeVisible();
+  const bounds = await prompt.boundingBox();
+  const viewport = page.viewportSize();
+  expect(bounds.width).toBeLessThanOrEqual(viewport.width);
+  if (viewport.width <= 600) {
+    expect(bounds.y + bounds.height).toBeCloseTo(viewport.height, 0);
+  } else {
+    expect(bounds.y + bounds.height / 2).toBeCloseTo(viewport.height / 2, 0);
+  }
+  await prompt.getByRole("button", { name: "Continue browsing" }).click();
+  await expect(page.getByRole("heading", { name: "Welcome to City4Christ" })).toBeVisible();
+  const post = page.locator(".community-post").filter({ hasText: "Welcome to church this Sunday." });
+  await expect(post).toBeVisible();
+  expect(calls.find((call) => call.path === "/api/v1/posts").headers.authorization).toBeUndefined();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.reload();
+  await expect(post).toBeVisible();
+  await expect(prompt).toHaveCount(0);
+
+  await page.getByRole("button", { name: /New here\?/ }).click();
+  await expect(page).toHaveURL(/#\/welcome$/);
+  await page.goBack();
+  await page.getByRole("button", { name: /Messages/ }).click();
+  await expect(page).toHaveURL(/#\/login$/);
+  await page.goBack();
+
+  await post.getByRole("button", { name: "View comments (0)", exact: true }).click();
+  await expect(page).toHaveURL(/#\/login$/);
+  await page.goBack();
+  await page.getByRole("button", { name: "View all", exact: true }).click();
+  await post.getByRole("button", { name: "Say Amen (0)", exact: true }).click();
+  await expect(page).toHaveURL(/#\/login$/);
+  expect(calls.some((call) => /\/(comments|reaction)$/.test(call.path))).toBe(false);
+
+  await page.getByRole("link", { name: "Create one" }).click();
+  await expect(page).toHaveURL(/#\/signup$/);
+  await page.getByRole("link", { name: "Sign in", exact: true }).click();
+  await page.getByLabel("Email", { exact: true }).fill("visitor@example.invalid");
+  await page.getByLabel("Password", { exact: true }).fill("ExamplePass1");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page).toHaveURL(/#\/posts$/);
+  await post.getByRole("button", { name: "Say Amen (0)", exact: true }).click();
+  await expect(post.getByRole("button", { name: "Remove Amen (1)", exact: true })).toBeVisible();
+});
+
+for (const [label, route, title] of [
+  ["Log in", /#\/login$/, "Welcome back"],
+  ["Sign up", /#\/signup$/, "Join the church"],
+]) {
+  test(`guest welcome prompt opens ${label}`, async ({ page }) => {
+    await mocked(page);
+    await page.goto("/#/home");
+    const prompt = page.getByRole("dialog", { name: "Want to see more?" });
+    await prompt.getByRole("link", { name: label, exact: true }).click();
+    await expect(page).toHaveURL(route);
+    await expect(page.getByRole("heading", { name: title })).toBeVisible();
+    await page.goBack();
+    await expect(page.getByRole("heading", { name: "Welcome to City4Christ" })).toBeVisible();
+    await expect(prompt).toHaveCount(0);
+  });
+}
+
+test("guest welcome prompt can be dismissed with Escape", async ({ page }) => {
+  await mocked(page);
+  await page.goto("/#/home");
+  const prompt = page.getByRole("dialog", { name: "Want to see more?" });
+  await expect(prompt.getByRole("heading")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(prompt).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Welcome to City4Christ" })).toBeVisible();
+});
+
 test("Home supports Amen and comments on the same posts shown in Community", async ({ page }) => {
   const { calls } = await mocked(page, { signedIn: true });
   const loaded = page.waitForRequest(r => new URL(r.url()).pathname === "/api/v1/posts");
@@ -8,6 +85,7 @@ test("Home supports Amen and comments on the same posts shown in Community", asy
   expect(new URL((await loaded).url()).searchParams.get("limit")).toBe("3");
   const post = page.locator('.home-posts-feed .community-post').filter({ hasText: "Welcome to church this Sunday." });
   await expect(post).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Want to see more?" })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Church community", exact: true })).toHaveCount(0);
   await post.getByRole("button", { name: "Say Amen (0)", exact: true }).click();
   await expect(post.getByRole("button", { name: "Remove Amen (1)", exact: true })).toHaveAttribute("aria-pressed", "true");

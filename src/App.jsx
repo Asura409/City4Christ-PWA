@@ -79,7 +79,8 @@ export default function App() {
   const [postsVersion, setPostsVersion] = useState(0);
   const [connectOpen, setConnectOpen] = useState(false);
   const closeConnect = useCallback(() => setConnectOpen(false), []);
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const { pathname } = location;
   const navigate = useNavigate();
   const { profile } = useSession();
   const accountName = [profile?.firstName, profile?.lastName].filter(Boolean).join(" ") || "Your profile";
@@ -141,15 +142,21 @@ export default function App() {
             <button className="header-btn" type="button" aria-label="Search" onClick={() => navigate("/search")}>
               <Icon name="search" />
             </button>
-            <NotificationButton />
-            <button
-              className="header-profile-btn"
-              type="button"
-              aria-label="My profile"
-              onClick={() => navigate("/profile")}
-            >
-              <Avatar name={accountName} src={profile?.avatar?.url} size={38} />
-            </button>
+            {profile ? (
+              <>
+                <NotificationButton />
+                <button
+                  className="header-profile-btn"
+                  type="button"
+                  aria-label="My profile"
+                  onClick={() => navigate("/profile")}
+                >
+                  <Avatar name={accountName} src={profile?.avatar?.url} size={38} />
+                </button>
+              </>
+            ) : (
+              <button className="btn soft header-signin" type="button" onClick={() => navigate("/login", { state: { from: location } })}>Sign in</button>
+            )}
           </div>
         </header>
         <ConnectDrawer open={connectOpen} onClose={closeConnect} />
@@ -173,15 +180,8 @@ export default function App() {
             <Route path="/live" element={<ProtectedRoute><LiveScreen /></ProtectedRoute>} />
             <Route path="/get-app" element={<ProtectedRoute><GetAppScreen /></ProtectedRoute>} />
             <Route path="/settings" element={<ProtectedRoute><SettingsScreen /></ProtectedRoute>} />
- <Route path="/" element={<Navigate to="/login" replace />} />
-            <Route
-              path="/home"
-              element={
-                <ProtectedRoute>
-                  <HomeScreen refreshKey={postsVersion} />
-                </ProtectedRoute>
-              }
-            />
+            <Route path="/" element={<Navigate to="/home" replace />} />
+            <Route path="/home" element={<HomeScreen refreshKey={postsVersion} />} />
             <Route path="/word" element={<WordScreen />} />
             <Route path="/bible" element={<BibleScreen />} />
             <Route
@@ -224,14 +224,7 @@ export default function App() {
                 </ProtectedRoute>
               }
             />
-            <Route
-              path="/posts"
-              element={
-                <ProtectedRoute>
-                  <PostsScreen refreshKey={postsVersion} />
-                </ProtectedRoute>
-              }
-            />
+            <Route path="/posts" element={<PostsScreen refreshKey={postsVersion} />} />
             <Route
               path="/chat"
               element={
@@ -329,6 +322,10 @@ export default function App() {
 
         <Nav
           onFab={() => {
+            if (!profile) {
+              navigate("/login", { state: { from: location } });
+              return;
+            }
             setCreateAudienceGroup(
               pathname.match(/^\/groups\/[^/]+\/posts$/)
                 ? pathname.split("/")[2]
@@ -338,13 +335,13 @@ export default function App() {
           }}
         />
 
-        <CreateSheet
+        {profile && <CreateSheet
           key={createAudienceGroup}
           open={createOpen}
           audienceLabel={
             createAudienceGroup
               ? "Sharing with this group"
-              : "Sharing with the church"
+              : "Anyone can view this post"
           }
           onClose={() => setCreateOpen(false)}
           onPost={async ({ body, files, setUploadStatus }) => {
@@ -360,7 +357,7 @@ export default function App() {
             });
             setPostsVersion((value) => value + 1);
           }}
-        />
+        />}
         </div>
       </IdentityConfirmationProvider>
     </ToastProvider>

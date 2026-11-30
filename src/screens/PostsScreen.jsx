@@ -1,6 +1,7 @@
 import { RefreshButton } from "@/components/RefreshButton";
 import { UK_TIME_ZONE } from "../../js/time.js";
 import React, { useCallback, useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Avatar } from "@/components/Avatar";
 import { Icon } from "@/lib/icons";
 import { TimedMessage } from "@/components/TimedMessage";
@@ -39,7 +40,11 @@ export default function PostsScreen({
   onAccessChange,
   composer = null,
 }) {
-  const { profile } = useSession();
+  const { profile, loading: sessionLoading } = useSession();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const requireLogin = () => navigate("/login", { state: { from: location } });
+  const guest = !profile;
   const [posts, setPosts] = useState([]);
   const [cursor, setCursor] = useState("");
   const [loading, setLoading] = useState(true);
@@ -77,7 +82,8 @@ export default function PostsScreen({
         setError("");
         if (next) setLoadingMore(true);
         else setLoading(true);
-        const page = await listPosts({ cursor: next, signal, groupId, limit: pageSize });
+        const page = await listPosts({ cursor: next, signal, groupId, limit: pageSize, guest });
+        if (signal?.aborted) return;
         onAccessChange?.(true);
         setReactionErrors({});
         setPosts((current) =>
@@ -92,14 +98,17 @@ export default function PostsScreen({
         if (err.name !== "AbortError")
           setError(err.message || "Could not load the church feed.");
       } finally {
-        setLoading(false);
-        setLoadingMore(false);
+        if (!signal?.aborted) {
+          setLoading(false);
+          setLoadingMore(false);
+        }
       }
     },
-    [groupId, onAccessChange, pageSize],
+    [groupId, guest, onAccessChange, pageSize],
   );
 
   const toggleAmen = async (post) => {
+    if (!profile) { requireLogin(); return; }
     if (reactionBusy[post.id]) return;
     setReactionErrors((current) => ({ ...current, [post.id]: "" }));
     const nextReacted = !post.reacted;
@@ -170,6 +179,7 @@ export default function PostsScreen({
   }
 
   function openReport(type, item, postId) {
+    if (!profile) { requireLogin(); return; }
     const key = `${type}:${item.id}`;
     setReportTarget({ type, id: item.id, postId, content: item.body, key });
     setReportErrors((current) => ({ ...current, [key]: "" }));
@@ -191,6 +201,7 @@ export default function PostsScreen({
   }, [reportTarget]);
 
   const toggleComments = async (post) => {
+    if (!profile) { requireLogin(); return; }
     if (expandedComments[post.id]) {
       setExpandedComments((current) => ({ ...current, [post.id]: false }));
       return;
@@ -206,6 +217,7 @@ export default function PostsScreen({
 
   const submitComment = async (post, event) => {
     event.preventDefault();
+    if (!profile) { requireLogin(); return; }
     const form = event.currentTarget;
     const body = new FormData(form).get("body");
     if (commentBusy[post.id] || typeof body !== "string" || !body.trim())
@@ -413,15 +425,16 @@ export default function PostsScreen({
   };
 
   useEffect(() => {
+    if (sessionLoading) return;
     const controller = new AbortController();
     setPosts([]);
     setCursor("");
     void load("", controller.signal);
     return () => controller.abort();
-  }, [load, refreshKey]);
+  }, [load, refreshKey, sessionLoading]);
 
   useEffect(() => {
-    if (embedded) { setModerationAllowed(false); return; }
+    if (embedded || guest) { setModerationAllowed(false); return; }
     let current = true;
     getCommunityModerationAccess()
       .then((access) => {
@@ -440,7 +453,7 @@ export default function PostsScreen({
     return () => {
       current = false;
     };
-  }, [groupId, onAccessChange, embedded]);
+  }, [groupId, onAccessChange, embedded, guest]);
 
   return (
     <section
@@ -592,7 +605,7 @@ export default function PostsScreen({
                   <b>{author}</b>
                   <span>{dateLabel(post.createdAt)} · Church</span>
                 </div>
-                <details className="post-options">
+                {profile && <details className="post-options">
                   <summary aria-label="Post options">⋯</summary>
                   <div className="post-options-menu">
                     {isAuthor ? (
@@ -633,7 +646,7 @@ export default function PostsScreen({
                       </button>
                     )}
                   </div>
-                </details>
+                </details>}
               </div>
               {postErrors[post.id] && (
                 <p className="post-manage-error" role="alert">

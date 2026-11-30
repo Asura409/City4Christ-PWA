@@ -604,6 +604,8 @@
 .brand-menu:hover > span { background: rgba(255,255,255,.22); }
 .brand-menu:focus-visible { outline: 2px solid var(--gold-2); outline-offset: 2px; }
 .header-actions { display: flex; align-items: center; gap: 10px; }
+.header-signin { min-height: 38px; padding: 0 14px; border-color: rgba(255,255,255,.32); background: rgba(255,255,255,.12); color: #fff; }
+.header-signin:hover { background: rgba(255,255,255,.2); color: #fff; }
 .header-btn, .header-profile-btn { width: 42px; height: 42px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,.1); color: #fff; text-decoration: none; }
 .header-btn .ic { width: 20px; height: 20px; }
 .header-profile-btn { overflow: hidden; border: 2px solid rgba(255,255,255,.7); background: transparent; }

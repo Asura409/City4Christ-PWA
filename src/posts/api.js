@@ -8,11 +8,12 @@ export async function listPosts({
   limit = 20,
   signal,
   groupId = "",
+  guest = false,
 } = {}) {
   const query = new URLSearchParams({ limit: String(limit) });
   if (cursor) query.set("cursor", cursor);
   if (groupId) query.set("groupId", groupId);
-  const result = await api.request(`/api/v1/posts?${query}`, { signal });
+  const result = await api.request(`/api/v1/posts?${query}`, { signal, public: guest && !groupId });
   return {
     posts: Array.isArray(result.data) ? result.data : [],
     nextCursor: result.meta?.nextCursor || "",

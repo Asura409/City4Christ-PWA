@@ -319,7 +319,9 @@ export async function mocked(
       return ok({ changed });
     }
     if (path === "/api/v1/posts") {
-      if (!authenticated) return error(401, "invalid_session", "Sign in again.");
+      if (!authenticated && (method !== "GET" || u.searchParams.get("groupId"))) {
+        return error(401, "invalid_session", "Sign in again.");
+      }
       if (method === "POST") {
         const created = { id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", authorId: ID, firstName: profile.firstName, lastName: profile.lastName, body: body.body, attachments: body.attachmentIds?.map((id) => ({ id, contentType: "image/png", size: 16, url: "https://0123456789abcdef0123456789abcdef.r2.cloudflarestorage.com/available/photo.png?signature=fixture", expiresAt: new Date(Date.now() + 60000).toISOString() })) || [], amenCount: 0, reacted: false, commentCount: 0, createdAt: new Date().toISOString() };
         posts = [created, ...posts];

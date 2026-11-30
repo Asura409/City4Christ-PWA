@@ -19,7 +19,7 @@ export default function VerifyScreen() {
     setError("");
     try {
       await api.verify(email, code);
-      navigate("/login", { replace: true });
+      navigate("/login", { replace: true, state: { from: state?.from } });
     } catch (e) {
       setError(e.message);
     } finally {
@@ -84,7 +84,7 @@ export default function VerifyScreen() {
       >
         Resend code
       </button>
-      <Link to="/login">Back to sign in</Link>
+      <Link to="/login" state={{ from: state?.from }}>Back to sign in</Link>
     </AuthLayout>
   );
 }

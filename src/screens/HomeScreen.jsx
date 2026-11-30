@@ -5,14 +5,31 @@ import { Icon } from "@/lib/icons";
 import { useSession } from "@/auth/session";
 import { HomeCommunityPreview } from "@/posts/HomeCommunityPreview";
 import { PrayerBanner } from "@/home/PrayerBanner";
+import { GuestCommunityPrompt } from "@/home/GuestCommunityPrompt";
+
 export default function HomeScreen({ refreshKey = 0 }) {
-  const { profile } = useSession(),
+  const { profile, loading, error } = useSession(),
     navigate = useNavigate();
+  const quickLinks = profile
+    ? [
+        ["/events", "cal", "Events", "See upcoming gatherings"],
+        ["/pastors", "users", "Book Pastor", "Request pastoral care"],
+        ["/giving", "heart", "Giving", "Tithe, offering & more"],
+        ["/bible", "book", "Bible", "Read the Word together"],
+        ["/live", "play", "Live", "Join worship online"],
+        ["/get-app", "download", "Get the App", "Keep City4Christ close"],
+      ]
+    : [
+        ["/events", "cal", "Events", "See upcoming gatherings"],
+        ["/bible", "book", "Bible", "Read the Word together"],
+        ["/welcome", "userplus", "New here?", "Tell us you’re visiting"],
+        ["/chat", "chat", "Messages", "Message someone at church"],
+      ];
   return (
     <section className="screen active home-screen" aria-label="Home">
       <section className="welcome-card fade-up">
-        <h1>Welcome, {profile.firstName} 🙏</h1>
-        <p>Welcome back to your faith community</p>
+        <h1>{profile ? `Welcome, ${profile.firstName} 🙏` : "Welcome to City4Christ"}</h1>
+        <p>{profile ? "Welcome back to your faith community" : "Explore faith, community, and what’s happening at church."}</p>
       </section>
       <section className="banner-card fade-up">
         <img src="/assets/images/home-welcome-couple.jpeg" alt="Welcome to City4Christ. We’re glad you are here." />
@@ -20,14 +37,7 @@ export default function HomeScreen({ refreshKey = 0 }) {
       <DailyVerseCard />
       <PrayerBanner />
       <div className="reference-quick-links">
-        {[
-          ["/events", "cal", "Events", "See upcoming gatherings"],
-          ["/pastors", "users", "Book Pastor", "Request pastoral care"],
-          ["/giving", "heart", "Giving", "Tithe, offering & more"],
-          ["/bible", "book", "Bible", "Read the Word together"],
-          ["/live", "play", "Live", "Join worship online"],
-          ["/get-app", "download", "Get the App", "Keep City4Christ close"],
-        ].map(([path, icon, label, description]) => (
+        {quickLinks.map(([path, icon, label, description]) => (
           <button key={path} className="reference-quick-card" type="button" onClick={() => navigate(path)}>
             <span className="reference-quick-icon"><Icon name={icon} /></span>
             <strong>{label}</strong>
@@ -36,6 +46,7 @@ export default function HomeScreen({ refreshKey = 0 }) {
         ))}
       </div>
       <HomeCommunityPreview refreshKey={refreshKey} />
+      {!profile && !loading && !error && <GuestCommunityPrompt />}
     </section>
   );
 }

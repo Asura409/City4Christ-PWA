@@ -1,9 +1,9 @@
 import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { AuthLayout } from "@/components/AuthLayout";
 import { Icon } from "@/lib/icons";
 import { api } from "@/auth/session";
-import { googleReturnURL } from "@/auth/google";
+import { googleReturnURL, rememberGoogleSignInReturn } from "@/auth/google";
 
 const PW_RULES = [
   { test: (pw) => pw.length >= 8, label: "At least 8 characters" },
@@ -21,6 +21,7 @@ function strength(pw) {
 
 export default function SignUpScreen() {
   const navigate = useNavigate();
+  const from = useLocation().state?.from;
   const [form, setForm] = useState({
     firstName: "",
     lastName: "",
@@ -67,7 +68,7 @@ export default function SignUpScreen() {
       });
       navigate("/verify", {
         replace: true,
-        state: { email: form.email.trim() },
+        state: { email: form.email.trim(), from },
       });
     } catch (error) {
       setError(error.message);
@@ -221,14 +222,17 @@ export default function SignUpScreen() {
       <button
         type="button"
         className="btn soft block"
-        onClick={() => window.location.assign(api.googleStartURL(googleReturnURL()))}
+        onClick={() => {
+          rememberGoogleSignInReturn(from);
+          window.location.assign(api.googleStartURL(googleReturnURL()));
+        }}
       >
         Sign up with Google
       </button>
 
       <p className="auth-foot">
         Already have an account?{" "}
-        <Link to="/login" className="auth-link">
+        <Link to="/login" state={{ from }} className="auth-link">
           Sign in
         </Link>
       </p>

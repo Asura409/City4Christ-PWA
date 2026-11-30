@@ -21,6 +21,33 @@ export function googleReturnURL(intent = "login", origin = location.origin) {
     origin,
   ).href;
 }
+
+const GOOGLE_SIGN_IN_RETURN = "city4christ:google-sign-in-return";
+
+export function rememberGoogleSignInReturn(from) {
+  try {
+    if (!from?.pathname) {
+      sessionStorage.removeItem(GOOGLE_SIGN_IN_RETURN);
+      return;
+    }
+    const { pathname, search, hash } = from;
+    sessionStorage.setItem(GOOGLE_SIGN_IN_RETURN, JSON.stringify({ pathname, search, hash }));
+  } catch {
+    // Google sign-in can still return to Home when storage is unavailable.
+  }
+}
+
+export function takeGoogleSignInReturn() {
+  try {
+    const stored = sessionStorage.getItem(GOOGLE_SIGN_IN_RETURN);
+    sessionStorage.removeItem(GOOGLE_SIGN_IN_RETURN);
+    const from = JSON.parse(stored);
+    if (/^\/(?!\/)[^\\]*$/.test(from?.pathname ?? "")) return from;
+  } catch {
+    // Google sign-in can still return to Home when storage is unavailable.
+  }
+  return null;
+}
 export function googleProviderURL(raw) {
   const destination = new URL(raw);
   if (

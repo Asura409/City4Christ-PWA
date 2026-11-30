@@ -4,11 +4,12 @@ import { AuthLayout } from "@/components/AuthLayout";
 import { TimedMessage } from "@/components/TimedMessage";
 import { Icon } from "@/lib/icons";
 import { api, useSession } from "@/auth/session";
-import {googleReturnURL} from '@/auth/google';
+import { googleReturnURL, rememberGoogleSignInReturn } from "@/auth/google";
 
 export default function LoginScreen() {
   const navigate = useNavigate();
   const location = useLocation();
+  const from = location.state?.from;
   const { login, sessionNotice } = useSession();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -40,8 +41,7 @@ export default function LoginScreen() {
     setLoading(true);
     try {
       await login(email.trim(), password);
-      const destination = location.state?.from?.pathname || "/home";
-      navigate(destination, { replace: true });
+      navigate(from?.pathname ? from : "/home", { replace: true });
     } catch (error) {
       setError(
         error.status === 401 ? "Invalid email or password." : error.message,
@@ -136,17 +136,16 @@ export default function LoginScreen() {
       <button
         type="button"
         className="btn soft block"
-        onClick={() =>
-          window.location.assign(
-            api.googleStartURL(googleReturnURL()),
-          )
-        }
+        onClick={() => {
+          rememberGoogleSignInReturn(from);
+          window.location.assign(api.googleStartURL(googleReturnURL()));
+        }}
       >
         Continue with Google
       </button>
       <p className="auth-foot">
         Don't have an account?{" "}
-        <Link to="/signup" className="auth-link">
+        <Link to="/signup" state={{ from }} className="auth-link">
           Create one
         </Link>
       </p>
