@@ -27,6 +27,7 @@ export default function ProfileScreen() {
   const mounted = useRef(false);
   const [firstName, setFirst] = useState(profile.firstName),
     [lastName, setLast] = useState(profile.lastName),
+    [bio, setBio] = useState(profile.bio || ""),
     [message, setMessage] = useState(""),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
@@ -111,6 +112,7 @@ export default function ProfileScreen() {
       const patch = {};
       if (firstName !== profile.firstName) patch.firstName = firstName;
       if (lastName !== profile.lastName) patch.lastName = lastName;
+      if (bio !== (profile.bio || "")) patch.bio = bio;
       const { data } = await api.updateProfile(patch);
       if (!mounted.current) return;
       setProfile(data);
@@ -150,10 +152,11 @@ export default function ProfileScreen() {
           <form className="account-personal-form" aria-label="Edit profile" onSubmit={save}>
             <label className="auth-field" htmlFor="first">First name<input id="first" required maxLength={100} value={firstName} disabled={busy} onChange={(e) => { setFirst(e.target.value); setMessage(""); }} /></label>
             <label className="auth-field" htmlFor="last">Last name<input id="last" required maxLength={100} value={lastName} disabled={busy} onChange={(e) => { setLast(e.target.value); setMessage(""); }} /></label>
+            <label className="auth-field account-bio" htmlFor="bio">Bio<textarea id="bio" rows={4} maxLength={1000} value={bio} disabled={busy} onChange={(e) => { setBio(e.target.value); setMessage(""); }} placeholder="A little about you, your work, or how you serve." /><small>{bio.length}/1000 · Shown to signed-in members who can view your profile.</small></label>
             <div className="account-email"><span>Email address</span><strong>{profile.email}</strong><small>Your email is used to sign in.</small></div>
             <TimedMessage message={message} />
             <TimedMessage tone="error" message={error} />
-            <div className="account-save-row"><small>Your name and photo appear in the member directory.</small><button className="btn gold" disabled={busy}>{busy ? "Saving…" : "Save profile"}</button></div>
+            <div className="account-save-row"><small>Your name, photo and bio appear in the member directory when your profile is listed.</small><button className="btn gold" disabled={busy}>{busy ? "Saving…" : "Save profile"}</button></div>
           </form>
         </section>
 

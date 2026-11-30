@@ -1,0 +1,22 @@
+.member-profile-backdrop { position: fixed; inset: 0; z-index: 130; display: grid; place-items: center; padding: 20px; background: rgba(25,14,38,.6); backdrop-filter: blur(3px); }
+.member-profile-dialog { display: flex; flex-direction: column; width: min(640px, 100%); max-height: min(90dvh, 820px); overflow: hidden; border: 1px solid #eadff0; border-radius: 24px; background: var(--surface); box-shadow: 0 24px 80px rgba(24,12,34,.35); }
+.member-profile-head { position: relative; display: flex; align-items: center; gap: 14px; padding: 24px 56px 20px 24px; border-bottom: 1px solid #eee6f2; background: linear-gradient(135deg, #fffaf0, #f4eafc); }
+.member-profile-head > div { min-width: 0; }
+.member-profile-head h2 { margin: 3px 0 4px; color: #3b165d; font-family: var(--serif); font-size: 26px; line-height: 1.15; overflow-wrap: anywhere; }
+.member-profile-head p:not(.group-eyebrow) { margin: 0; color: #806d8d; font-size: 12px; }
+.member-profile-close { position: absolute; top: 16px; right: 17px; width: 36px; height: 36px; border: 0; border-radius: 50%; color: var(--purple); background: rgba(255,255,255,.8); font-size: 23px; line-height: 1; cursor: pointer; }
+.member-profile-body { display: grid; gap: 20px; padding: 22px 24px 26px; overflow-y: auto; overscroll-behavior: contain; }
+.member-profile-bio, .member-profile-posts { display: grid; gap: 8px; }
+.member-profile-bio > p:last-child { margin: 0; color: #4b3a56; font-size: 14px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.member-profile-section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.member-profile-section-head > span { min-width: 24px; padding: 3px 8px; border-radius: 999px; background: #eee3f5; color: #5b2c83; font-size: 11px; font-weight: 850; text-align: center; }
+.member-profile-post { display: grid; gap: 5px; padding: 12px 13px; border: 1px solid #eadff0; border-radius: 13px; background: #fff; }
+.member-profile-post time { color: #8a7a95; font-size: 10px; }
+.member-profile-post p { margin: 0; color: #3d2a48; font-size: 13px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.member-profile-post small { color: #806d8d; font-size: 10px; }
+.member-profile-empty { margin: 0; padding: 14px; border-radius: 12px; background: #faf6fd; color: #806d8d; font-size: 13px; }
+@media (max-width: 560px) {
+  .member-profile-backdrop { align-items: end; padding: 0; }
+  .member-profile-dialog { width: 100%; max-height: 92dvh; border-radius: 24px 24px 0 0; }
+  .member-profile-head, .member-profile-body { padding-inline: 20px; }
+}

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Avatar } from "@/components/Avatar";
 import { listMembers } from "@/members/directoryApi";
+import { MemberProfileDialog } from "@/members/MemberProfileDialog";
 import "@/members/member-directory.css";
 
 export default function MemberDirectoryScreen() {
@@ -15,6 +16,7 @@ export default function MemberDirectoryScreen() {
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState("");
+  const [profileId, setProfileId] = useState("");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -63,12 +65,15 @@ export default function MemberDirectoryScreen() {
       {!loading && !error && members.length === 0 && <p className="member-directory-state">No members found.</p>}
       {!loading && members.length > 0 && <div className="member-directory-grid">
         {members.map((member) => <article className="member-directory-card" key={member.id}>
-          <Avatar name={`${member.firstName} ${member.lastName}`} src={member.avatar?.url} size={58} />
-          <div><h2>{member.firstName} {member.lastName}</h2><p>City4Christ member</p></div>
+          <button className="member-directory-open" type="button" onClick={() => setProfileId(member.id)} aria-label={`View ${member.firstName} ${member.lastName}'s profile`}>
+            <Avatar name={`${member.firstName} ${member.lastName}`} src={member.avatar?.url} size={58} />
+            <div><h2>{member.firstName} {member.lastName}</h2><p>{member.bio?.trim() || "City4Christ member"}</p></div>
+          </button>
           <button className="btn soft" type="button" onClick={() => navigate("/chat")}>Message</button>
         </article>)}
       </div>}
       {cursor && !loading && <button className="btn dark member-directory-more" type="button" disabled={loadingMore} onClick={() => void loadMore()}>{loadingMore ? "Loading…" : "Load more members"}</button>}
+      {profileId && <MemberProfileDialog memberId={profileId} onClose={() => setProfileId("")} />}
     </section>
   );
 }

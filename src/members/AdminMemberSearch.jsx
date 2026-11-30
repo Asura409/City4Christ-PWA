@@ -6,6 +6,7 @@ import { hasCapability } from "../../js/access.js";
 import { useConfirmedAction } from "@/auth/identityConfirmation";
 import { TimedMessage } from "@/components/TimedMessage";
 import { changeChurchRole, getAccountModeration, getAdminMember, getAdminMemberAccessAudit, getChurchRoles, moderateAccount, searchAdminMembers } from "./adminApi";
+import { MemberProfileDialog } from "./MemberProfileDialog";
 import "./admin-members.css";
 
 const PRIVILEGED_ROLE_OPTIONS = [
@@ -98,6 +99,7 @@ export function AdminMemberSearch() {
   const [error, setError] = useState("");
   const [selected, setSelected] = useState(null);
   const [panel, setPanel] = useState(null);
+  const [memberProfileId, setMemberProfileId] = useState("");
   const [roleByMember, setRoleByMember] = useState({});
   const [detailBusy, setDetailBusy] = useState(false);
   const [detailError, setDetailError] = useState("");
@@ -323,6 +325,7 @@ export function AdminMemberSearch() {
             <div className="admin-dialog-actions">
               {moderationAllowed && <button type="button" className="btn gold" onClick={() => setPanel("moderation")}>Manage account access</button>}
               {roleManageAllowed && <button type="button" className="btn soft" onClick={() => setPanel("roles")}>Manage church roles</button>}
+              <button type="button" className="btn soft" onClick={() => { const id = selected.id; closeDetails(); setMemberProfileId(id); }}>View member profile</button>
               {auditAllowed && <button type="button" className="btn soft" onClick={() => { setPanel("audit"); void showAudit(selected.id); }}>Review member record history</button>}
             </div>
           </section>
@@ -402,6 +405,7 @@ export function AdminMemberSearch() {
           </section>
         </AdminDialog>}
         {cursor && <button className="btn soft" disabled={busy} onClick={more}>Load more members</button>}
+        {memberProfileId && <MemberProfileDialog memberId={memberProfileId} onClose={() => setMemberProfileId("")} />}
       </>}
     </section>
   );
