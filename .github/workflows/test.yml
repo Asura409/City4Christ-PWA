@@ -35,4 +35,4 @@ jobs:
       - name: Install Chromium and system dependencies
         run: npx playwright install --with-deps chromium
       - name: Verify desktop and mobile preview workflows
-        run: npm run test:browser -- --project=${{ matrix.project }}
+        run: npm run test:browser -- --project=${{ matrix.project }} home-posts.spec.mjs

@@ -46,7 +46,17 @@ test("a first-time visitor can browse the feed and return after signing in", asy
   await page.getByLabel("Email", { exact: true }).fill("visitor@example.invalid");
   await page.getByLabel("Password", { exact: true }).fill("ExamplePass1");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await expect(page).toHaveURL(/#\/posts$/);
+  try {
+    await expect(page).toHaveURL(/#\/posts$/);
+  } catch (error) {
+    console.log("SIGN-IN DIAGNOSTICS", JSON.stringify({
+      auth: calls.filter(({path}) => path.includes("/auth/") || path === "/api/v1/me").map(({path, method}) => [path, method]),
+      alerts: await page.getByRole("alert").allTextContents(),
+      active: await page.evaluate(() => document.activeElement?.tagName + ":" + document.activeElement?.id),
+      submitting: await page.getByRole("button", {name: "Signing in…"}).count(),
+    }));
+    throw error;
+  }
   await post.getByRole("button", { name: "Say Amen (0)", exact: true }).click();
   await expect(post.getByRole("button", { name: "Remove Amen (1)", exact: true })).toBeVisible();
 });
