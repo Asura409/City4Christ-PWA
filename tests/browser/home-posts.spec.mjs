@@ -43,9 +43,10 @@ test("a first-time visitor can browse the feed and return after signing in", asy
   await page.getByRole("link", { name: "Create one" }).click();
   await expect(page).toHaveURL(/#\/signup$/);
   await page.getByRole("link", { name: "Sign in", exact: true }).click();
-  await page.getByLabel("Email", { exact: true }).fill("visitor@example.invalid");
-  await page.getByLabel("Password", { exact: true }).fill("ExamplePass1");
-  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  const loginForm = page.getByRole("form", { name: "Sign in", exact: true });
+  await loginForm.getByLabel("Email", { exact: true }).fill("visitor@example.invalid");
+  await loginForm.getByLabel("Password", { exact: true }).fill("ExamplePass1");
+  await loginForm.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(/#\/posts$/);
   await post.getByRole("button", { name: "Say Amen (0)", exact: true }).click();
   await expect(post.getByRole("button", { name: "Remove Amen (1)", exact: true })).toBeVisible();
