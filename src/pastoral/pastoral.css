@@ -690,6 +690,7 @@
 .pastoral-mode-seg button { min-width: 0; white-space: normal; font-size: 11px; transition: border-color .18s ease, background .18s ease, box-shadow .18s ease, color .18s ease; }
 .pastoral-mode-seg button.is-active {
   border-color: var(--purple);
+  border-radius: 50% / 50%;
   background: var(--purple);
   color: #fff;
   box-shadow: 0 0 0 3px rgba(123, 70, 201, .18);
