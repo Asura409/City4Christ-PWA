@@ -1,5 +1,6 @@
 import { RefreshButton } from "@/components/RefreshButton";
 import React from "react";
+import { AccountLink } from "@/auth/guestPrompt";
 import { bibleLink } from "@/bible/api";
 import { Icon } from "@/lib/icons";
 import { useTodayVerse } from "./useTodayVerse";
@@ -37,9 +38,9 @@ export function DailyVerseCard() {
       )}
       <div className="devotional-actions">
         <RefreshButton className="btn soft" disabled={busy} onClick={refresh} label="Refresh daily verse" />
-        <a className="btn soft" href="#/devotionals">
+        <AccountLink className="btn soft" to="/devotionals">
           Read devotionals
-        </a>
+        </AccountLink>
       </div>
     </section>
   );

@@ -47,6 +47,7 @@ import AdminShell from "@/admin/AdminShell";
 import { NotificationToast } from "@/notifications/NotificationToast";
 import { Avatar } from "@/components/Avatar";
 import { useSession } from "@/auth/session";
+import { useAccountAccess } from "@/auth/guestPrompt";
 import SermonPublishingScreen from "@/sermons/SermonPublishingScreen";
 import MemberDirectoryScreen from "@/screens/MemberDirectoryScreen";
 import CommunityScreen from "@/screens/CommunityScreen";
@@ -83,6 +84,7 @@ export default function App() {
   const { pathname } = location;
   const navigate = useNavigate();
   const { profile } = useSession();
+  const requireAccount = useAccountAccess();
   const accountName = [profile?.firstName, profile?.lastName].filter(Boolean).join(" ") || "Your profile";
   const isAuth = AUTH_ROUTES.some((r) => pathname.startsWith(r));
 
@@ -139,7 +141,9 @@ export default function App() {
             </button>
           </div>
           <div className="header-actions">
-            <button className="header-btn" type="button" aria-label="Search" onClick={() => navigate("/search")}>
+            <button className="header-btn" type="button" aria-label="Search" onClick={() => {
+              if (requireAccount("/search")) navigate("/search");
+            }}>
               <Icon name="search" />
             </button>
             {profile ? (
@@ -322,10 +326,7 @@ export default function App() {
 
         <Nav
           onFab={() => {
-            if (!profile) {
-              navigate("/login", { state: { from: location } });
-              return;
-            }
+            if (!requireAccount()) return;
             setCreateAudienceGroup(
               pathname.match(/^\/groups\/[^/]+\/posts$/)
                 ? pathname.split("/")[2]

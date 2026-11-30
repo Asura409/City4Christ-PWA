@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { HashRouter } from "react-router-dom";
 import App from "./App";
 import { SessionProvider } from "./auth/session";
+import { GuestPromptProvider } from "./auth/guestPrompt";
 import "./index.css";
 import {googleCallbackRoute} from './auth/google';
 
@@ -55,7 +56,9 @@ if ("serviceWorker" in navigator) {
 createRoot(document.getElementById("root")).render(
   <SessionProvider>
     <HashRouter>
-      <App />
+      <GuestPromptProvider>
+        <App />
+      </GuestPromptProvider>
     </HashRouter>
   </SessionProvider>,
 );

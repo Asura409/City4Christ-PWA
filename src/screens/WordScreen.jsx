@@ -4,6 +4,7 @@ import { TimedMessage } from "@/components/TimedMessage";
 import { useSearchParams } from "react-router-dom";
 import { api } from "@/auth/session";
 import { useSession } from "@/auth/session";
+import { AccountLink } from "@/auth/guestPrompt";
 import { safeImageUrl, safeUrl, youtubeEmbedUrl } from "@/lib/sanitize";
 import { hasCapability } from "../../js/access.js";
 import { deleteSermonNote, getSermonNote, getSermonProgress, listPublishedSermonSeries, saveSermonNote, saveSermonProgress } from "@/sermons/api";
@@ -184,10 +185,10 @@ export default function WordScreen() {
         <h1>Word Hub</h1>
         <p className="word-intro">Teaching and encouragement for your everyday walk.</p>
         <nav className="word-shortcuts" aria-label="Word resources">
-          <a href="#/devotionals"><span>Read devotionals</span><span aria-hidden="true">↗</span></a>
+          <AccountLink to="/devotionals"><span>Read devotionals</span><span aria-hidden="true">↗</span></AccountLink>
           <a href="#/bible"><span>Open Bible</span><span aria-hidden="true">↗</span></a>
         </nav>
-        <div className="word-utility-links"><a href="#/pastors">Book a pastor <span aria-hidden="true">→</span></a>
+        <div className="word-utility-links"><AccountLink to="/pastors">Book a pastor <span aria-hidden="true">→</span></AccountLink>
         {canManageSermons && <a href="#/admin/sermons">Sermon publishing <span aria-hidden="true">→</span></a>}</div>
       </header>
       {error && <p role="alert">{error}</p>}

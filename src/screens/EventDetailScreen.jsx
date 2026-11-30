@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { useSession } from "@/auth/session";
+import { useAccountAccess } from "@/auth/guestPrompt";
 import { Icon } from "@/lib/icons";
 import { TimedMessage } from "@/components/TimedMessage";
 import {
@@ -48,8 +49,7 @@ function initials(first, last) {
 export default function EventDetailScreen() {
   const { eventId } = useParams();
   const { profile } = useSession();
-  const navigate = useNavigate();
-  const location = useLocation();
+  const requireAccount = useAccountAccess();
   const [event, setEvent] = useState(null);
   const [coordinators, setCoordinators] = useState([]);
   const [attendees, setAttendees] = useState(1);
@@ -102,10 +102,7 @@ export default function EventDetailScreen() {
   }
 
   async function reserve() {
-    if (!profile) {
-      navigate("/login", { state: { from: location } });
-      return;
-    }
+    if (!requireAccount()) return;
     if (!event) return;
     setBusy(true);
     setMessage("");

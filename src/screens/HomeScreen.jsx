@@ -5,11 +5,12 @@ import { Icon } from "@/lib/icons";
 import { useSession } from "@/auth/session";
 import { HomeCommunityPreview } from "@/posts/HomeCommunityPreview";
 import { PrayerBanner } from "@/home/PrayerBanner";
-import { GuestCommunityPrompt } from "@/home/GuestCommunityPrompt";
+import { useAccountAccess } from "@/auth/guestPrompt";
 
 export default function HomeScreen({ refreshKey = 0 }) {
-  const { profile, loading, error } = useSession(),
+  const { profile } = useSession(),
     navigate = useNavigate();
+  const requireAccount = useAccountAccess();
   const quickLinks = profile
     ? [
         ["/events", "cal", "Events", "See upcoming gatherings"],
@@ -23,7 +24,7 @@ export default function HomeScreen({ refreshKey = 0 }) {
         ["/events", "cal", "Events", "See upcoming gatherings"],
         ["/bible", "book", "Bible", "Read the Word together"],
         ["/welcome", "userplus", "New here?", "Tell us you’re visiting"],
-        ["/chat", "chat", "Messages", "Message someone at church"],
+        ["/chat", "chat", "Messages", "Message someone at church", true],
       ];
   return (
     <section className="screen active home-screen" aria-label="Home">
@@ -37,8 +38,10 @@ export default function HomeScreen({ refreshKey = 0 }) {
       <DailyVerseCard />
       <PrayerBanner />
       <div className="reference-quick-links">
-        {quickLinks.map(([path, icon, label, description]) => (
-          <button key={path} className="reference-quick-card" type="button" onClick={() => navigate(path)}>
+        {quickLinks.map(([path, icon, label, description, needsAccount]) => (
+          <button key={path} className="reference-quick-card" type="button" onClick={() => {
+            if (!needsAccount || requireAccount(path)) navigate(path);
+          }}>
             <span className="reference-quick-icon"><Icon name={icon} /></span>
             <strong>{label}</strong>
             <span>{description}</span>
@@ -46,7 +49,6 @@ export default function HomeScreen({ refreshKey = 0 }) {
         ))}
       </div>
       <HomeCommunityPreview refreshKey={refreshKey} />
-      {!profile && !loading && !error && <GuestCommunityPrompt />}
     </section>
   );
 }

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from "react";
-import { Link } from "react-router-dom";
+import { AccountLink } from "@/auth/guestPrompt";
 import { Icon } from "@/lib/icons";
 import "./connect.css";
 
@@ -123,24 +123,24 @@ export function ConnectDrawer({ open, onClose }) {
           <section className="connect-care" aria-label="Pastoral care">
             <h3>Need someone to talk to?</h3>
             <p>Our pastoral team is here for prayer, care and conversations.</p>
-            <Link className="connect-care-link is-primary" to="/pastors" onClick={onClose}>
+            <AccountLink className="connect-care-link is-primary" to="/pastors" onClick={onClose}>
               <span>Book pastoral care</span><span aria-hidden="true">→</span>
-            </Link>
-            <Link className="connect-care-link" to="/prayer" onClick={onClose}>
+            </AccountLink>
+            <AccountLink className="connect-care-link" to="/prayer" onClick={onClose}>
               <span>Send a prayer request</span><span aria-hidden="true">→</span>
-            </Link>
+            </AccountLink>
           </section>
 
-          <Link className="connect-give" to="/giving" onClick={onClose}>
+          <AccountLink className="connect-give" to="/giving" onClick={onClose}>
             <span className="connect-give-icon"><Icon name="heart" fill /></span>
             <span className="connect-give-copy"><strong>Give to City4Christ</strong><small>Support the church through Give A Little</small></span>
             <span className="connect-give-arrow" aria-hidden="true">→</span>
-          </Link>
+          </AccountLink>
         </div>
 
         <footer className="connect-foot">
           <span>City4Christ · @city4christ</span>
-          <Link to="/get-app" onClick={onClose}>Get the app →</Link>
+          <AccountLink to="/get-app" onClick={onClose}>Get the app →</AccountLink>
         </footer>
       </aside>
     </div>

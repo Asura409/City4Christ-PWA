@@ -38,6 +38,11 @@ test("public event page loads published events from the API", async ({ page }) =
     "href",
     `/api/v1/events/${event.id}/calendar.ics`,
   );
+  const prompt = page.getByRole("dialog", { name: "Want to see more?" });
+  await expect(prompt).toHaveCount(0);
+  await page.getByRole("button", { name: "Sign in to RSVP" }).click();
+  await expect(prompt).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`#/events/${event.id}$`));
 });
 
 test("member RSVP sends attendeeCount and reflects the saved guest count", async ({ page }) => {

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useSession } from "@/auth/session";
+import { AccountLink, useAccountAccess } from "@/auth/guestPrompt";
 import { Icon } from "@/lib/icons";
 import { hasCapability } from "../../js/access.js";
 import { getEventsAccess, listEvents } from "@/events/api";
@@ -90,7 +91,7 @@ function EventCard({ event, past = false }) {
         )}
         <Link className="btn soft tiny" to={`/events/${event.id}`}>Details</Link>
         {!past && !going && (remaining === null || remaining > 0) && (
-          <Link className="btn gold tiny" to={`/events/${event.id}`}>Reserve</Link>
+          <AccountLink className="btn gold tiny" to={`/events/${event.id}`}>Reserve</AccountLink>
         )}
       </div>
     </article>
@@ -144,11 +145,12 @@ function MonthView({ cursor, selectedDay, events, onSelectDay, onMoveMonth, onTo
           {selectedEvents.map((event) => {
             const going = (event.myAttendeeCount || 0) > 0;
             const remaining = remainingSeats(event);
+            const EventAction = going || remaining === 0 ? Link : AccountLink;
             return (
               <div className="ev-month-event" key={event.id}>
                 <strong>{event.title}</strong>
                 <span>{eventTime(event)} · {event.location || "Location to be announced"} · {going ? `Going · ${event.myAttendeeCount}` : capacityLabel(event)}</span>
-                <Link className={going || remaining === 0 ? "btn soft tiny" : "btn gold tiny"} to={`/events/${event.id}`}>{going || remaining === 0 ? "Details" : "Reserve"}</Link>
+                <EventAction className={going || remaining === 0 ? "btn soft tiny" : "btn gold tiny"} to={`/events/${event.id}`}>{going || remaining === 0 ? "Details" : "Reserve"}</EventAction>
               </div>
             );
           })}
@@ -175,6 +177,7 @@ function MiniMonth({ cursor, selectedDay, events, onSelectDay }) {
 
 export default function EventsScreen({ groupId = "" }) {
   const { profile } = useSession();
+  const requireAccount = useAccountAccess();
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -261,8 +264,15 @@ export default function EventsScreen({ groupId = "" }) {
   const nextEvent = upcoming[0] || null;
   const nextGoing = (nextEvent?.myAttendeeCount || 0) > 0;
   const nextRemaining = nextEvent ? remainingSeats(nextEvent) : null;
+  const FeaturedEventAction = nextGoing || nextRemaining === 0 ? Link : AccountLink;
   const railDays = Array.from({ length: 14 }, (_, index) => addDays(new Date(), index));
   const myRsvps = upcoming.filter((event) => event.myAttendeeCount > 0).slice(0, 2);
+
+  function selectMyRsvps() {
+    if (!requireAccount()) return;
+    setFilter("mine");
+    setSelectedDay("");
+  }
 
   function selectDay(key) {
     if (!key) return;
@@ -296,7 +306,7 @@ export default function EventsScreen({ groupId = "" }) {
               <p>{groupId ? "Events shared with this group. Times are shown in UK time." : "From Sunday worship to serve days and midweek prayer, find the next place to belong."}</p>
               <div className="ev-hero-actions">
                 <button className="btn dark" type="button" onClick={openMonth}>View this month</button>
-                <button className="btn soft" type="button" onClick={() => { setFilter("mine"); setSelectedDay(""); }}>My RSVPs</button>
+                <button className="btn soft" type="button" onClick={selectMyRsvps}>My RSVPs</button>
               </div>
               <span className="ev-hero-note">Times shown in UK time (GMT/BST)</span>
             </div>
@@ -313,7 +323,7 @@ export default function EventsScreen({ groupId = "" }) {
                     <span><Icon name="users" />{groupId || nextEvent.groupId ? "Ministry group" : "Church-wide"}</span>
                   </div>
                   <div className="ev-feature-actions">
-                    <Link className="btn gold" to={`/events/${nextEvent.id}`}>{nextGoing ? "View your RSVP" : nextRemaining === 0 ? "View details" : "Reserve a seat"}</Link>
+                    <FeaturedEventAction className="btn gold" to={`/events/${nextEvent.id}`}>{nextGoing ? "View your RSVP" : nextRemaining === 0 ? "View details" : "Reserve a seat"}</FeaturedEventAction>
                     <span className="ev-feature-seats">{nextGoing ? `Going · ${nextEvent.myAttendeeCount} seat${nextEvent.myAttendeeCount === 1 ? "" : "s"}` : nextRemaining === null ? "Open to all" : nextRemaining === 0 ? "Event full" : `${nextRemaining} seats left`}</span>
                   </div>
                 </div>
@@ -334,7 +344,7 @@ export default function EventsScreen({ groupId = "" }) {
             <button type="button" className={`ev-chip ${filter === "all" ? "is-active" : ""}`} onClick={() => setFilter("all")}>All</button>
             <button type="button" className={`ev-chip ${filter === "week" ? "is-active" : ""}`} onClick={() => setFilter("week")}>This week</button>
             <button type="button" className={`ev-chip ${filter === "30" ? "is-active" : ""}`} onClick={() => setFilter("30")}>Next 30 days</button>
-            <button type="button" className={`ev-chip ${filter === "mine" ? "is-active" : ""}`} onClick={() => { setFilter("mine"); setSelectedDay(""); }}>My RSVPs</button>
+            <button type="button" className={`ev-chip ${filter === "mine" ? "is-active" : ""}`} onClick={selectMyRsvps}>My RSVPs</button>
           </div>
           {canManage && <Link className="ev-manage" to="/admin/events">Manage events →</Link>}
         </div>
@@ -368,7 +378,7 @@ export default function EventsScreen({ groupId = "" }) {
               <div className="ev-agenda">
                 {agendaGroups.length === 0 && !loading && (
                   <div className="ev-empty">
-                    {filter === "mine" && !profile ? "Sign in to see your RSVPs." : selectedDay ? "No events on this day." : "No upcoming events match these filters."}
+                    {selectedDay ? "No events on this day." : "No upcoming events match these filters."}
                   </div>
                 )}
                 {agendaGroups.map(([key, dayEvents]) => {

@@ -1,7 +1,7 @@
 import { RefreshButton } from "@/components/RefreshButton";
 import { UK_TIME_ZONE } from "../../js/time.js";
 import React, { useCallback, useEffect, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useAccountAccess } from "@/auth/guestPrompt";
 import { Avatar } from "@/components/Avatar";
 import { Icon } from "@/lib/icons";
 import { TimedMessage } from "@/components/TimedMessage";
@@ -41,9 +41,7 @@ export default function PostsScreen({
   composer = null,
 }) {
   const { profile, loading: sessionLoading } = useSession();
-  const navigate = useNavigate();
-  const location = useLocation();
-  const requireLogin = () => navigate("/login", { state: { from: location } });
+  const requireAccount = useAccountAccess();
   const guest = !profile;
   const [posts, setPosts] = useState([]);
   const [cursor, setCursor] = useState("");
@@ -108,7 +106,7 @@ export default function PostsScreen({
   );
 
   const toggleAmen = async (post) => {
-    if (!profile) { requireLogin(); return; }
+    if (!requireAccount()) return;
     if (reactionBusy[post.id]) return;
     setReactionErrors((current) => ({ ...current, [post.id]: "" }));
     const nextReacted = !post.reacted;
@@ -179,7 +177,7 @@ export default function PostsScreen({
   }
 
   function openReport(type, item, postId) {
-    if (!profile) { requireLogin(); return; }
+    if (!requireAccount()) return;
     const key = `${type}:${item.id}`;
     setReportTarget({ type, id: item.id, postId, content: item.body, key });
     setReportErrors((current) => ({ ...current, [key]: "" }));
@@ -201,7 +199,7 @@ export default function PostsScreen({
   }, [reportTarget]);
 
   const toggleComments = async (post) => {
-    if (!profile) { requireLogin(); return; }
+    if (!requireAccount()) return;
     if (expandedComments[post.id]) {
       setExpandedComments((current) => ({ ...current, [post.id]: false }));
       return;
@@ -217,7 +215,7 @@ export default function PostsScreen({
 
   const submitComment = async (post, event) => {
     event.preventDefault();
-    if (!profile) { requireLogin(); return; }
+    if (!requireAccount()) return;
     const form = event.currentTarget;
     const body = new FormData(form).get("body");
     if (commentBusy[post.id] || typeof body !== "string" || !body.trim())

@@ -1,32 +1,14 @@
 import React, { useEffect, useRef } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Icon } from "@/lib/icons";
 import "./guest-community-prompt.css";
 
-const SEEN_KEY = "city4christ:guest-community-prompt-seen";
-let shownThisLoad = false;
-
-export function GuestCommunityPrompt() {
+export function GuestCommunityPrompt({ from, onDismiss }) {
   const dialogRef = useRef(null);
   const titleRef = useRef(null);
-  const location = useLocation();
-
   useEffect(() => {
-    if (shownThisLoad) return;
-    try {
-      if (localStorage.getItem(SEEN_KEY)) return;
-    } catch {
-      // Browsers that restrict storage still remember the prompt for this app load.
-    }
-
     dialogRef.current.showModal();
     titleRef.current.focus();
-    shownThisLoad = true;
-    try {
-      localStorage.setItem(SEEN_KEY, "1");
-    } catch {
-      // In-memory state covers navigation while storage is unavailable.
-    }
   }, []);
 
   const continueBrowsing = () => dialogRef.current.close();
@@ -35,6 +17,7 @@ export function GuestCommunityPrompt() {
     <dialog
       ref={dialogRef}
       className="guest-community-prompt"
+      onClose={onDismiss}
       aria-labelledby="guest-community-title"
       aria-describedby="guest-community-description"
     >
@@ -52,10 +35,10 @@ export function GuestCommunityPrompt() {
         Become part of our community. Say Amen, join the conversation, and message other members.
       </p>
       <div className="guest-community-actions">
-        <Link className="guest-community-action" to="/login" state={{ from: location }}>
+        <Link className="guest-community-action" to="/login" state={{ from }} onClick={onDismiss}>
           Log in
         </Link>
-        <Link className="guest-community-action guest-community-signup" to="/signup" state={{ from: location }}>
+        <Link className="guest-community-action guest-community-signup" to="/signup" state={{ from }} onClick={onDismiss}>
           Sign up
         </Link>
       </div>

@@ -1,17 +1,19 @@
 import React, { useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Icon } from '@/lib/icons';
+import { useAccountAccess } from '@/auth/guestPrompt';
 
 const ITEMS = [
   { path: '/home', icon: 'home', label: 'Home' },
-  { path: '/community', icon: 'users', label: 'Community' },
+  { path: '/community', icon: 'users', label: 'Community', needsAccount: true },
   null, // FAB slot
-  { path: '/prayer', icon: 'flame', label: 'Prayer' },
+  { path: '/prayer', icon: 'flame', label: 'Prayer', needsAccount: true },
   { path: '/word', icon: 'book', label: 'Word' },
 ];
 
 export function Nav({ onFab }) {
   const navigate = useNavigate();
+  const requireAccount = useAccountAccess();
   const { pathname } = useLocation();
   const pillRef = useRef(null);
   const navRef = useRef(null);
@@ -48,7 +50,9 @@ export function Nav({ onFab }) {
             key={item.path}
             className="nav-item"
             aria-current={active ? 'page' : undefined}
-            onClick={() => navigate(item.path)}
+            onClick={() => {
+              if (!item.needsAccount || requireAccount(item.path)) navigate(item.path);
+            }}
           >
             <Icon name={item.icon} />
             {item.label}
