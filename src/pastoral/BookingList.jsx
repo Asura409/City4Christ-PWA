@@ -58,6 +58,8 @@ export function BookingList({ assigned = false, revision, onChange }) {
   );
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
+  const now = Date.now();
+  const visibleItems = state.items.filter((booking) => new Date(booking.endsAt || booking.startsAt).getTime() > now);
 
   async function change(booking, status) {
     setBusy(true);
@@ -93,13 +95,13 @@ export function BookingList({ assigned = false, revision, onChange }) {
           <p className="pastoral-eyebrow">{assigned ? "ASSIGNED TO YOU" : "YOUR REQUESTS"}</p>
           <h2>{assigned ? "Assigned appointments" : "My appointments"}</h2>
         </div>
-        <span className="pastoral-count">{state.items.length}</span>
+        <span className="pastoral-count">{visibleItems.length}</span>
       </div>
       <TimedMessage tone="error" message={error} />
-      {!state.busy && !state.error && !state.items.length && (
-        <p className="pastor-muted">No appointments yet.</p>
+      {!state.busy && !state.error && !visibleItems.length && (
+        <p className="pastor-muted">No upcoming appointments.</p>
       )}
-      {state.items.map((booking) => {
+      {visibleItems.map((booking) => {
         const first = assigned ? booking.memberFirstName : booking.pastorFirstName;
         const last = assigned ? booking.memberLastName : booking.pastorLastName;
         const started = new Date(booking.startsAt).getTime() <= Date.now();

@@ -41,9 +41,9 @@ test("assigned pastor approves with the current version", async ({ page }) => {
       .body,
   ).toEqual({ status: "approved", version: 1 });
 });
-test("started appointments cannot be cancelled from the member list", async ({ page }) => {
+test("ended appointments leave the member queue", async ({ page }) => {
   await pastoralMock(page);
-  const started = {
+  const ended = {
     id: BOOKING,
     slotId: SLOT,
     pastorId: "88888888-8888-4888-8888-888888888888",
@@ -59,11 +59,11 @@ test("started appointments cannot be cancelled from the member list", async ({ p
     version: 1,
   };
   await page.route("**/api/v1/me/pastor-bookings**", (route) =>
-    route.fulfill({ json: { data: [started], meta: { nextCursor: "" } } }),
+    route.fulfill({ json: { data: [ended], meta: { nextCursor: "" } } }),
   );
   await page.goto("/#/pastors");
   const mine = page.getByRole("region", { name: "My appointments" });
-  await expect(mine).toContainText("Started · changes closed");
+  await expect(mine).toContainText("No upcoming appointments.");
   await expect(mine.getByRole("button", { name: "Cancel appointment" })).toHaveCount(0);
 });
 test('stale pastor decisions show the conflict and do not pretend approval succeeded',async({page})=>{
