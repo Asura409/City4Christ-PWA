@@ -57,6 +57,7 @@ export default function PastorAvailabilityScreen() {
           <span className="pastor-live-chip"><i /> {pastor.listed ? "Listed in directory" : "Not listed"}</span>
           <RefreshButton className="btn soft" type="button" onClick={reloadAll} label="Reload" />
           <Link className="btn soft" to="/pastor-dashboard">Dashboard</Link>
+          <Link className="btn soft" to="/pastor-appointments/history">Past appointments</Link>
         </div>
       </header>
 

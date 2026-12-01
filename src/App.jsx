@@ -59,6 +59,7 @@ import SettingsScreen from "@/screens/SettingsScreen";
 import SearchScreen from "@/screens/SearchScreen";
 import PastorDashboardScreen from "@/screens/PastorDashboardScreen";
 import PastorAvailabilityScreen from "@/screens/PastorAvailabilityScreen";
+import PastorAppointmentHistoryScreen from "@/screens/PastorAppointmentHistoryScreen";
 import AdminEventsScreen from "@/screens/AdminEventsScreen";
 import EventDetailScreen from "@/screens/EventDetailScreen";
 import { ConnectDrawer } from "@/connect/ConnectDrawer";
@@ -180,6 +181,7 @@ export default function App() {
             <Route path="/admin/prayer-reports" element={<ProtectedRoute><AdminShell><AdminPrayerReportsScreen /></AdminShell></ProtectedRoute>} />
             <Route path="/pastor-dashboard" element={<ProtectedRoute><PastorDashboardScreen /></ProtectedRoute>} />
             <Route path="/pastor-availability" element={<ProtectedRoute><PastorAvailabilityScreen /></ProtectedRoute>} />
+            <Route path="/pastor-appointments/history" element={<ProtectedRoute><PastorAppointmentHistoryScreen /></ProtectedRoute>} />
             <Route path="/community" element={<ProtectedRoute><CommunityScreen /></ProtectedRoute>} />
             <Route path="/live" element={<ProtectedRoute><LiveScreen /></ProtectedRoute>} />
             <Route path="/get-app" element={<ProtectedRoute><GetAppScreen /></ProtectedRoute>} />

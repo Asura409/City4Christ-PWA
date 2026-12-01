@@ -143,6 +143,7 @@ export default function PastorDashboardScreen() {
             </div>
             <div className="pastor-dashboard-header-actions">
               <span className="pastor-live-chip"><i /> {pastor.listed ? "Listed in directory" : "Not listed"}</span>
+              <Link className="btn soft" to="/pastor-appointments/history">Past appointments</Link>
               <RefreshButton className="btn soft" type="button" onClick={() => load()} label="Refresh" />
             </div>
           </header>

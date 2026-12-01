@@ -1,0 +1,51 @@
+.pastor-history-screen {
+  width: min(100%, 1000px);
+  margin: 0 auto;
+}
+
+.pastor-history-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.pastor-history-heading a { color: var(--lav-ink); }
+.pastor-history-heading h1 { margin-top: 8px; font: 700 clamp(26px, 4vw, 38px)/1.15 var(--serif); }
+
+.pastor-history-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  align-items: start;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.pastor-history-list { display: grid; gap: 8px; }
+
+.pastor-history-record, .pastor-history-notes {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+
+.pastor-history-record { display: grid; gap: 3px; text-align: start; }
+.pastor-history-record[aria-pressed="true"] { border-color: var(--purple-2); background: var(--surface-2); }
+.pastor-history-record small { text-transform: capitalize; }
+.pastor-history-record span, .pastor-history-record small, .pastor-history-notes header p { color: var(--muted); }
+.pastor-history-notes h2 { font: 700 22px/1.2 var(--serif); }
+.pastor-history-notes h3 { font-size: 15px; }
+.pastor-history-notes small { color: var(--muted); }
+.pastor-history-notes header { display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 10px; }
+.pastor-history-notes article { margin-top: 16px; }
+.pastor-history-notes article + article { padding-top: 12px; border-top: 1px solid var(--line); }
+.pastor-history-notes article p { margin-top: 4px; white-space: pre-wrap; }
+
+@media (max-width: 640px) {
+  .pastor-history-grid { grid-template-columns: minmax(0, 1fr); }
+  .pastor-history-notes { scroll-margin-block-start: 8px; }
+}
