@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 export default function SettingsScreen() {
   const navigate = useNavigate();
@@ -15,5 +15,9 @@ export default function SettingsScreen() {
     <section className="feature-panel settings-panel"><h2>Appearance</h2><label className="settings-select">Theme<select value={theme} onChange={(event) => setTheme(event.target.value)}><option value="system">System default</option><option value="light">Light</option><option value="dark">Dark</option></select></label></section>
     <section className="feature-panel settings-panel"><h2>Account and privacy</h2><button className="settings-link" type="button" onClick={() => navigate("/profile#profile-details")}>Personal information <span>›</span></button><button className="settings-link" type="button" onClick={() => navigate("/profile#security-tools")}>Security and password <span>›</span></button><button className="settings-link" type="button" onClick={() => navigate("/profile#account-access")}>Roles and account access <span>›</span></button><button className="settings-link" type="button" onClick={() => navigate("/profile#account-deletion")}>Account management <span>›</span></button></section>
     <section className="feature-panel settings-panel"><h2>Notifications</h2><p className="lead">Choose how you receive prayer, gathering, and church updates.</p><button className="btn soft" type="button" onClick={() => navigate("/notifications")}>Notification preferences</button></section>
+    <section className="feature-panel settings-panel" aria-label="Privacy and terms">
+      <Link className="settings-link" to="/privacy">Privacy Policy <span>›</span></Link>
+      <Link className="settings-link" to="/terms">Terms of Service <span>›</span></Link>
+    </section>
   </section>;
 }

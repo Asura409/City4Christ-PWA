@@ -11,6 +11,8 @@ function postDate(value) {
   }).format(new Date(value));
 }
 
+const birthdayFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
+
 export function MemberProfileDialog({ memberId, onClose }) {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -93,6 +95,9 @@ export function MemberProfileDialog({ memberId, onClose }) {
           {loading && <p role="status">Loading profile…</p>}
           <TimedMessage tone="error" message={error} />
           {profile && <>
+            {profile.birthday && (
+              <p>Birthday <time dateTime={`--${profile.birthday}`}>{birthdayFormat.format(new Date(`2000-${profile.birthday}T00:00:00Z`))}</time></p>
+            )}
             <section className="member-profile-bio" aria-label="About this member">
               <p className="group-eyebrow">ABOUT</p>
               <p>{profile.bio?.trim() || "This member has not added a bio yet."}</p>

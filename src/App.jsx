@@ -63,12 +63,15 @@ import PastorAppointmentHistoryScreen from "@/screens/PastorAppointmentHistorySc
 import AdminEventsScreen from "@/screens/AdminEventsScreen";
 import EventDetailScreen from "@/screens/EventDetailScreen";
 import { ConnectDrawer } from "@/connect/ConnectDrawer";
+import LegalScreen from "@/screens/LegalScreen";
 
 const AUTH_ROUTES = [
  "/welcome",
   "/google-return",
   "/login",
   "/signup",
+  "/privacy",
+  "/terms",
   "/new-user",
   "/forgot-password",
   "/reset-password",
@@ -109,6 +112,8 @@ export default function App() {
           <Route path="/welcome" element={<WelcomeScreen/>}/>
  <Route path="/login" element={<LoginScreen />} />
           <Route path="/signup" element={<SignUpScreen />} />
+          <Route path="/privacy" element={<LegalScreen privacy />} />
+          <Route path="/terms" element={<LegalScreen />} />
           <Route
             path="/new-user"
             element={

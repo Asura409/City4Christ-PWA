@@ -1,0 +1,1 @@
+export const SIGNUP_AGREEMENT_VERSION = "2026-12-01";

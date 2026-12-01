@@ -48,8 +48,8 @@ export default function GoogleReturnScreen() {
         </p>
       ) : null}
       {(!loading || failure) && (
-        <Link to={profile ? (reauthenticated && returnTo ? returnTo : "/profile") : "/login"} state={{ from: signInReturn }}>
-          {profile ? (reauthenticated && returnTo ? "Return to your previous screen" : "Back to profile") : "Back to sign in"}
+        <Link to={failure === "signup_agreement_required" ? "/signup" : profile ? (reauthenticated && returnTo ? returnTo : "/profile") : "/login"} state={{ from: signInReturn }}>
+          {failure === "signup_agreement_required" ? "Go to sign up" : profile ? (reauthenticated && returnTo ? "Return to your previous screen" : "Back to profile") : "Back to sign in"}
         </Link>
       )}
     </AuthLayout>

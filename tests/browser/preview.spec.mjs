@@ -1,3 +1,4 @@
+import { fillSignupDetails } from "./fixtures/signup.mjs";
 import { test, expect } from "@playwright/test";
 import { mocked, SERMON, STAFF_ACCESS } from "./fixtures/api.mjs";
 test("register, verify, sign in and sign out without storing credentials", async ({
@@ -17,6 +18,8 @@ test("register, verify, sign in and sign out without storing credentials", async
   await register
     .getByLabel("Confirm password", { exact: true })
     .fill("a sufficiently long test password");
+  await fillSignupDetails(register);
+  await register.getByRole("checkbox", { name: /I confirm I am at least 13/ }).check();
   await register
     .getByRole("button", { name: "Create account", exact: true })
     .click();

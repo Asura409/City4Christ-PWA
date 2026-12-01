@@ -1,3 +1,4 @@
+import { fillSignupDetails, signupFields } from "./fixtures/signup.mjs";
 import { test, expect } from "@playwright/test";
 if (
   process.env.E2E_BASE_URL &&
@@ -45,18 +46,28 @@ test("React Google signup and login complete through real API cookies", async ({
   const subject = "e2e-google-react-signup-" + info.project.name;
   await syntheticConsent(page, subject);
   await page.goto("/#/login");
-  await page
-    .getByRole("button", { name: "Continue with Google", exact: true })
-    .click();
-  await page.getByRole("link", {name: "Open synthetic Google provider"}).click();
+  await page.getByRole("button", { name: "Continue with Google", exact: true }).click();
+  await page.getByRole("link", { name: "Open synthetic Google provider" }).click();
+  await page.getByRole("link", { name: "Complete synthetic Google consent" }).click();
+  await expect(page.getByRole("alert")).toContainText("confirm your age and agreement first");
+  await page.getByRole("link", { name: "Go to sign up" }).click();
+  await page.getByRole("checkbox", { name: /I confirm I am at least 13/ }).check();
+  const dateOfBirth = page.getByLabel("Date of birth", { exact: true });
+  const signup = page.getByRole("button", { name: "Sign up with Google", exact: true });
+  await fillSignupDetails(page, "2025-01-01");
+  await signup.click();
+  await expect(page.getByRole("alert")).toContainText("You must be at least 13");
+  await dateOfBirth.fill("1990-06-15");
+  await signup.click();
   await page
     .getByRole("link", { name: "Complete synthetic Google consent" })
     .click();
   await expect(page).toHaveURL(/\/#\/home$/);
   await page.goto("/#/profile");
   await expect(
-    page.getByText(subject + "@example.invalid", { exact: true }),
+    page.getByRole("form", { name: "Edit profile" }).getByText(subject + "@example.invalid", { exact: true }),
   ).toBeVisible();
+  await expect(page.getByLabel("Date of birth (private)")).toHaveValue(signupFields.dateOfBirth);
   const store = await page.evaluate(() =>
     JSON.stringify({ ...localStorage, ...sessionStorage }),
   );
@@ -71,7 +82,7 @@ test("React Google existing email requires explicit linking through real API", a
     password = "Synthetic linking password 123";
   const created = await context.request.post("/api/v1/auth/register", {
     headers: { Origin: process.env.E2E_BASE_URL },
-    data: { firstName: "Link", lastName: "Tester", email, password },
+    data: { firstName: "Link", lastName: "Tester", email, password, ...signupFields },
   });
   expect(created.status()).toBe(201);
   const inbox = await context.request.get(
@@ -101,12 +112,13 @@ test("React Google existing email requires explicit linking through real API", a
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(/\/#\/home$/, {timeout: 60000});
   await page.goto("/#/profile");
+  await page.locator("summary").filter({ hasText: "Google account" }).click();
   await page.getByRole("button", { name: "Link Google", exact: true }).click();
   await page
     .getByRole("link", { name: "Complete synthetic Google consent" })
     .click();
   await expect(page).toHaveURL(/\/#\/profile$/);
-  await expect(page.getByText(email, { exact: true })).toBeVisible();
+  await expect(page.getByRole("form", { name: "Edit profile" }).getByText(email, { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
   await expect(page).toHaveURL(/\/#\/login$/);
   await page
@@ -116,5 +128,7 @@ test("React Google existing email requires explicit linking through real API", a
   await page
     .getByRole("link", { name: "Complete synthetic Google consent" })
     .click();
-  await expect(page).toHaveURL(/\/#\/home$/);
+  await expect(page.getByRole("button", { name: "My profile", exact: true })).toBeVisible();
+  await page.goto("/#/profile");
+  await expect(page.getByRole("form", { name: "Edit profile" }).getByText(email, { exact: true })).toBeVisible();
 });

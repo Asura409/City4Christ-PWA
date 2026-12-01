@@ -32,6 +32,10 @@
 .account-email small, .account-save-row small { font-size: 12px; color: var(--muted); line-height: 1.6; }
 .account-save-row { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding-top: 8px; }
 .account-save-row .btn { flex: none; }
+.account-birthday { display: grid; gap: 10px; }
+.profile-sharing { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 16px; font-size: 14px; }
+.profile-sharing input { width: 18px; height: 18px; flex: none; margin-top: 2px; accent-color: var(--purple); }
+.profile-sharing small { display: block; color: var(--muted); font-size: 12px; margin-top: 3px; }
 .account-option { border-top: 1px solid var(--line); }
 .account-option summary, .account-destination { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 18px 0; width: 100%; text-align: left; color: var(--text); cursor: pointer; }
 .account-option summary { list-style: none; }

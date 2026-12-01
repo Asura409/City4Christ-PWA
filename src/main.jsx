@@ -22,7 +22,7 @@ if (!googleRoute && location.hash.startsWith("#reset_token=")) {
 // When an installed PWA is reopened without its hash, restore the last ordinary
 // app screen from this session rather than unexpectedly starting at the shell.
 const LAST_ROUTE_KEY = "city4christ:last-route";
-const isAuthRoute = (hash) => /^#\/(login|signup|welcome|verify|forgot-password|google-return|new-user)(?:[/?]|$)/.test(hash);
+const isAuthRoute = (hash) => /^#\/(login|signup|privacy|terms|welcome|verify|forgot-password|google-return|new-user)(?:[/?]|$)/.test(hash);
 if (!googleRoute && !location.hash) {
   try {
     const lastRoute = sessionStorage.getItem(LAST_ROUTE_KEY);

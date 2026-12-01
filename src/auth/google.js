@@ -4,6 +4,7 @@ const messages = {
   identity_conflict:
     "This Google account is already linked to another account.",
   registration_closed: "New registrations are currently closed.",
+  signup_agreement_required: "To create a new account with Google, go to Sign up and confirm your age and agreement first.",
   invalid_session:
     "Sign in again, then link Google from your profile within five minutes.",
   mfa_required: "Confirm your authenticator code before linking Google.",

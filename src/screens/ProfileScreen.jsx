@@ -28,6 +28,8 @@ export default function ProfileScreen() {
   const [firstName, setFirst] = useState(profile.firstName),
     [lastName, setLast] = useState(profile.lastName),
     [bio, setBio] = useState(profile.bio || ""),
+    [directoryVisible, setDirectoryVisible] = useState(Boolean(profile.directoryVisible)),
+    [showBirthday, setShowBirthday] = useState(Boolean(profile.showBirthday)),
     [message, setMessage] = useState(""),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
@@ -113,6 +115,8 @@ export default function ProfileScreen() {
       if (firstName !== profile.firstName) patch.firstName = firstName;
       if (lastName !== profile.lastName) patch.lastName = lastName;
       if (bio !== (profile.bio || "")) patch.bio = bio;
+      if (directoryVisible !== Boolean(profile.directoryVisible)) patch.directoryVisible = directoryVisible;
+      if (profile.dateOfBirth && showBirthday !== Boolean(profile.showBirthday)) patch.showBirthday = showBirthday;
       const { data } = await api.updateProfile(patch);
       if (!mounted.current) return;
       setProfile(data);
@@ -154,9 +158,24 @@ export default function ProfileScreen() {
             <label className="auth-field" htmlFor="last">Last name<input id="last" required maxLength={100} value={lastName} disabled={busy} onChange={(e) => { setLast(e.target.value); setMessage(""); }} /></label>
             <label className="auth-field account-bio" htmlFor="bio">Bio<textarea id="bio" rows={4} maxLength={1000} value={bio} disabled={busy} onChange={(e) => { setBio(e.target.value); setMessage(""); }} placeholder="A little about you, your work, or how you serve." /><small>{bio.length}/1000 · Shown to signed-in members who can view your profile.</small></label>
             <div className="account-email"><span>Email address</span><strong>{profile.email}</strong><small>Your email is used to sign in.</small></div>
+            <label className="profile-sharing">
+              <input type="checkbox" checked={directoryVisible} disabled={busy} onChange={(event) => { setDirectoryVisible(event.target.checked); setMessage(""); }} />
+              <span>List my profile in the member directory <small>Signed-in members can see your name, photo and bio.</small></span>
+            </label>
+            {profile.dateOfBirth && (
+              <div className="account-birthday">
+                <label className="auth-field" htmlFor="profile-date-of-birth">Date of birth (private)
+                  <input id="profile-date-of-birth" type="date" value={profile.dateOfBirth} readOnly />
+                </label>
+                <label className="profile-sharing">
+                  <input type="checkbox" checked={showBirthday} disabled={busy} onChange={(event) => { setShowBirthday(event.target.checked); setMessage(""); }} />
+                  <span>Show my birthday on my directory profile <small>Signed-in members can see the day and month when your profile is listed.</small></span>
+                </label>
+              </div>
+            )}
             <TimedMessage message={message} />
             <TimedMessage tone="error" message={error} />
-            <div className="account-save-row"><small>Your name, photo and bio appear in the member directory when your profile is listed.</small><button className="btn gold" disabled={busy}>{busy ? "Saving…" : "Save profile"}</button></div>
+            <div className="account-save-row"><button className="btn gold" disabled={busy}>{busy ? "Saving…" : "Save profile"}</button></div>
           </form>
         </section>
 

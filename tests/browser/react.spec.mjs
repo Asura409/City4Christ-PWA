@@ -1,3 +1,4 @@
+import { fillSignupDetails, signupFields } from "./fixtures/signup.mjs";
 import { test, expect } from "@playwright/test";
 import { mocked } from "./fixtures/api.mjs";
 test("React signup requires OTP, signs in, edits real profile and logs out", async ({
@@ -5,7 +6,24 @@ test("React signup requires OTP, signs in, edits real profile and logs out", asy
 }) => {
   const { calls } = await mocked(page);
   await page.goto("/#/signup");
+  await expect(page.getByRole("button", { name: "Create account", exact: true })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Sign up with Google", exact: true })).toBeDisabled();
   await page.getByLabel("First name", { exact: true }).fill("Grace");
+  const privacyButton = page.getByRole("button", { name: "Privacy Policy", exact: true });
+  await privacyButton.click();
+  const notice = page.getByRole("dialog", { name: "Privacy Policy", exact: true });
+  await expect(notice.getByRole("heading", { name: "Who we are", exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/#\/signup$/);
+  await page.keyboard.press("Escape");
+  await expect(notice).toBeHidden();
+  await expect(privacyButton).toBeFocused();
+  await page.getByRole("button", { name: "Terms of Service", exact: true }).click();
+  const terms = page.getByRole("dialog", { name: "Terms of Service", exact: true });
+  await expect(terms.getByRole("heading", { name: "Using City4Christ", exact: true })).toBeVisible();
+  await terms.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(terms).toBeHidden();
+  await expect(page.getByLabel("First name", { exact: true })).toHaveValue("Grace");
+  await expect(page.getByRole("checkbox", { name: /I confirm I am at least 13/ })).not.toBeChecked();
   await page.getByLabel("Last name", { exact: true }).fill("Member");
   await page
     .getByLabel("Email", { exact: true })
@@ -16,12 +34,62 @@ test("React signup requires OTP, signs in, edits real profile and logs out", asy
   await page
     .getByLabel("Confirm password", { exact: true })
     .fill("a sufficiently long test password");
+  await fillSignupDetails(page);
+  const phone = page.getByLabel("Phone number", { exact: true });
+  const phoneCountry = page.getByLabel("Phone country or region");
+  await phone.fill("");
+  await phoneCountry.selectOption("GB");
+  await phone.fill("02079460018");
+  await expect(phone).toHaveValue("020 7946 0018");
+  await phone.fill("+1 202 555 0123");
+  await expect(phoneCountry).toHaveValue("US");
+  await phone.fill("");
+  await phoneCountry.selectOption("NG");
+  await phone.fill("08031234567");
+  await expect(phone).toHaveValue("0803 123 4567");
+  const customOccupation = page.getByLabel("Your occupation", { exact: true });
+  await expect(customOccupation).toHaveCount(0);
+  await page.getByLabel("Occupation", { exact: true }).selectOption({ label: "Other" });
+  await customOccupation.fill(" Set designer ");
+  await page.getByRole("checkbox", { name: /Show my birthday on my directory profile/ }).check();
+  const socialLinks = page.getByRole("group", { name: "Social links (optional)" });
+  const firstLink = socialLinks.getByRole("textbox", { name: "Social link 1" });
+  await firstLink.fill("instagram.com/grace");
+  await expect(socialLinks.getByText("Instagram", { exact: true })).toBeVisible();
+  await socialLinks.getByRole("button", { name: "Save social link 1" }).click();
+  await expect(socialLinks.getByText("instagram.com/grace", { exact: true })).toBeVisible();
+  const editLink = socialLinks.getByRole("button", { name: "Edit social link 1" });
+  await expect(editLink).toBeFocused();
+  await editLink.click();
+  await expect(firstLink).toBeFocused();
+  await firstLink.fill("instagram.com/grace.updated");
+  await firstLink.press("Enter");
+  await expect(socialLinks.getByText("instagram.com/grace.updated", { exact: true })).toBeVisible();
+  const addLink = socialLinks.getByRole("button", { name: "Add a link" });
+  await addLink.click();
+  const secondLink = socialLinks.getByRole("textbox", { name: "Social link 2" });
+  await expect(secondLink).toBeFocused();
+  await secondLink.fill("https://instagram.com.example.org/grace");
+  await expect(socialLinks.getByText("Website", { exact: true })).toBeVisible();
+  await addLink.click();
+  await socialLinks.getByRole("textbox", { name: "Social link 3" }).fill("https://www.linkedin.com/in/grace");
+  await expect(socialLinks.getByText("LinkedIn", { exact: true })).toBeVisible();
+  await socialLinks.getByRole("button", { name: "Remove social link 3" }).click();
+  await expect(secondLink).toBeFocused();
+  await expect(socialLinks.getByText("LinkedIn", { exact: true })).toHaveCount(0);
+  await page.getByRole("checkbox", { name: /I confirm I am at least 13/ }).check();
   await page
     .getByRole("button", { name: "Create account", exact: true })
     .click();
   await expect(
     page.getByRole("heading", { name: "Verify email", exact: true }),
   ).toBeVisible();
+  expect(calls.find(({ path }) => path === "/api/v1/auth/register").body).toMatchObject({
+    ...signupFields,
+    occupation: "Set designer",
+    showBirthday: true,
+    socialLinks: ["https://instagram.com/grace.updated", "https://instagram.com.example.org/grace"],
+  });
   await page.getByLabel("Verification code").fill("12345678");
   await page.getByRole("button", { name: "Verify email", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();

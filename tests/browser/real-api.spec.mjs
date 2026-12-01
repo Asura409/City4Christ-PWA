@@ -1,3 +1,4 @@
+import { fillSignupDetails, signupFields } from "./fixtures/signup.mjs";
 import { test, expect } from "@playwright/test";
 
 if (
@@ -36,6 +37,8 @@ test("real registration, OTP, secure refresh, profile, directory, publication an
     .getByLabel("Password (at least 8 characters)", { exact: true })
     .fill(password);
   await register.getByLabel("Confirm password", { exact: true }).fill(password);
+  await fillSignupDetails(register);
+  await register.getByRole("checkbox", { name: /I confirm I am at least 13/ }).check();
   await register
     .getByRole("button", { name: "Create account", exact: true })
     .click();
@@ -180,6 +183,7 @@ test("real email password recovery, single-use link and new-password login", asy
   expect(
     (
       await post("register", {
+        ...signupFields,
         email,
         password,
         firstName: "Recovery",
@@ -272,13 +276,16 @@ test("React real signup, OTP, cookie restoration, profile update and logout", as
   context,
 }, info) => {
   const email = `react-${info.project.name}@example.invalid`,
-    password = "a long synthetic React password";
+    password = "a long synthetic React password",
+    updatedName = `Connected ${info.project.name}`;
   await page.goto("/#/signup");
   await page.getByLabel("First name", { exact: true }).fill("React");
   await page.getByLabel("Last name", { exact: true }).fill("Tester");
   await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByLabel("Confirm password", { exact: true }).fill(password);
+  await fillSignupDetails(page);
+  await page.getByRole("checkbox", { name: /I confirm I am at least 13/ }).check();
   await page
     .getByRole("button", { name: "Create account", exact: true })
     .click();
@@ -312,17 +319,26 @@ test("React real signup, OTP, cookie restoration, profile update and logout", as
     (await context.cookies()).find((c) => c.name === original.name).value,
   ).not.toBe(original.value);
   await page.getByRole("button", { name: "My profile", exact: true }).click();
-  await page.getByLabel("First name", { exact: true }).fill("Connected");
+  await expect(page.getByLabel("Date of birth (private)")).toHaveValue(signupFields.dateOfBirth);
+  const birthdaySharing = page.getByRole("checkbox", { name: /Show my birthday on my directory profile/ });
+  await expect(birthdaySharing).not.toBeChecked();
+  await birthdaySharing.check();
+  await page.getByRole("checkbox", { name: /List my profile in the member directory/ }).check();
+  await page.getByLabel("First name", { exact: true }).fill(updatedName);
   await page.getByRole("button", { name: "Save profile" }).click();
   await expect(
     page.getByRole("status").filter({ hasText: "saved" }),
   ).toBeVisible();
-  await page
-    .getByRole("link", { name: "Account security and Google linking" })
-    .click();
+  await page.reload();
   await expect(page.getByLabel("First name", { exact: true })).toHaveValue(
-    "Connected",
+    updatedName,
   );
+  await expect(birthdaySharing).toBeChecked();
+  await page.goto("/#/members");
+  await page.getByRole("button", { name: `View ${updatedName} Tester's profile` }).click();
+  const publicProfile = page.getByRole("dialog", { name: `${updatedName} Tester` });
+  await expect(publicProfile.getByText("15 June", { exact: true })).toBeVisible();
+  await expect(publicProfile.getByText(/1990/)).toHaveCount(0);
   await page.goto("/#/profile");
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
   await expect(
@@ -452,6 +468,7 @@ test("real protected church appointment, same-token visibility and revocation", 
     expect(
       (
         await post("register", {
+        ...signupFields,
           email,
           password,
           firstName,
@@ -569,6 +586,8 @@ test("React real password change revokes the session and requires the replacemen
   await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Password", { exact: true }).fill(oldPassword);
   await page.getByLabel("Confirm password", { exact: true }).fill(oldPassword);
+  await fillSignupDetails(page);
+  await page.getByRole("checkbox", { name: /I confirm I am at least 13/ }).check();
   await page.getByRole("button", { name: "Create account", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Verify email", exact: true })).toBeVisible({ timeout: 45000 });
   const inbox = await context.request.get("/__test/inbox?" + new URLSearchParams({ email }));
@@ -612,6 +631,8 @@ test("React real account deletion request disables sign-in without claiming perm
   await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByLabel("Confirm password", { exact: true }).fill(password);
+  await fillSignupDetails(page);
+  await page.getByRole("checkbox", { name: /I confirm I am at least 13/ }).check();
   await page.getByRole("button", { name: "Create account", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Verify email", exact: true })).toBeVisible({ timeout: 45000 });
   const inbox = await context.request.get("/__test/inbox?" + new URLSearchParams({ email }));

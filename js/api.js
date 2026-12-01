@@ -262,6 +262,8 @@ export function createClient({
       base +
       "/api/v1/auth/google/start?" +
       new URLSearchParams({ returnTo, redirect: "1" }),
+    beginGoogleSignup: (body) =>
+      request("/api/v1/auth/google/signup", { method: "POST", body, public: true }),
     beginGoogleLink: async (returnTo) =>
       request("/api/v1/auth/google/link?" + new URLSearchParams({ returnTo }), {
         method: "POST",
