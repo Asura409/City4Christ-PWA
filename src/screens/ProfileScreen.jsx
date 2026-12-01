@@ -9,6 +9,8 @@ import { ChangePasswordPanel } from "@/auth/ChangePasswordPanel";
 import { MFASettings } from "@/auth/MFASettings";
 import { AccountDeletionPanel } from "@/account/AccountDeletionPanel";
 import ProfilePhotoPanel from "@/profiles/ProfilePhotoPanel";
+import { GenderAtBirthField, genderAtBirthLabel, OccupationField, occupationFields, occupationValue, PhoneNumberField, RelationshipStatusField } from "@/profiles/MemberDetailFields";
+import { SocialLinksEditor, socialLinkValues } from "@/profiles/SocialLinksEditor";
 
 function AccountOption({ title, description, children, danger = false }) {
   return <details className={`account-option ${danger ? "account-option-danger" : ""}`}>
@@ -45,6 +47,23 @@ export default function ProfileScreen() {
   const [authenticatorEnabled, setAuthenticatorEnabled] = useState(false);
   const [accessLoading, setAccessLoading] = useState(true);
   const [accessError, setAccessError] = useState("");
+  const [memberDetails, setMemberDetails] = useState(() => ({
+    phoneNumber: profile.phoneNumber || "",
+    ...occupationFields(profile.occupation),
+    relationshipStatus: profile.relationshipStatus || "",
+    dateOfBirth: "",
+    genderAssignedAtBirth: "",
+  }));
+  const [socialLinks, setSocialLinks] = useState(() =>
+    (profile.socialLinks || []).map((url, id) => ({ id, url, editing: false })),
+  );
+
+  function setDetail(field) {
+    return (value) => {
+      setMemberDetails((current) => ({ ...current, [field]: value }));
+      setMessage("");
+    };
+  }
 
   async function loadAccess() {
     setAccessLoading(true);
@@ -115,6 +134,18 @@ export default function ProfileScreen() {
       if (firstName !== profile.firstName) patch.firstName = firstName;
       if (lastName !== profile.lastName) patch.lastName = lastName;
       if (bio !== (profile.bio || "")) patch.bio = bio;
+      const occupation = occupationValue(memberDetails);
+      const links = socialLinkValues(socialLinks);
+      if (links.some((link) => !link || link.length > 512)) {
+        setError("Enter a valid HTTPS address for each social link.");
+        return;
+      }
+      if (memberDetails.phoneNumber !== (profile.phoneNumber || "")) patch.phoneNumber = memberDetails.phoneNumber;
+      if (occupation !== (profile.occupation || "")) patch.occupation = occupation;
+      if (memberDetails.relationshipStatus !== (profile.relationshipStatus || "")) patch.relationshipStatus = memberDetails.relationshipStatus;
+      if (JSON.stringify(links) !== JSON.stringify(profile.socialLinks || [])) patch.socialLinks = links;
+      if (!profile.dateOfBirth && memberDetails.dateOfBirth) patch.dateOfBirth = memberDetails.dateOfBirth;
+      if (!profile.genderAssignedAtBirth && memberDetails.genderAssignedAtBirth) patch.genderAssignedAtBirth = memberDetails.genderAssignedAtBirth;
       if (directoryVisible !== Boolean(profile.directoryVisible)) patch.directoryVisible = directoryVisible;
       if (profile.dateOfBirth && showBirthday !== Boolean(profile.showBirthday)) patch.showBirthday = showBirthday;
       const { data } = await api.updateProfile(patch);
@@ -122,7 +153,7 @@ export default function ProfileScreen() {
       setProfile(data);
       setMessage("Your profile has been saved.");
     } catch (e) {
-      if (mounted.current) setError(e.message);
+      if (mounted.current) setError(Object.values(e.fields || {})[0] || e.message);
     } finally {
       if (mounted.current) setBusy(false);
     }
@@ -152,21 +183,43 @@ export default function ProfileScreen() {
         </section>
 
         <section id="profile-details" className="account-card" aria-labelledby="personal-heading">
-          <div className="account-section-heading"><h2 id="personal-heading">Personal information</h2><p>How you appear in the church community.</p></div>
+          <div className="account-section-heading"><h2 id="personal-heading">Personal information</h2><p>Manage your account details and what you share in the member directory.</p></div>
           <form className="account-personal-form" aria-label="Edit profile" onSubmit={save}>
             <label className="auth-field" htmlFor="first">First name<input id="first" required maxLength={100} value={firstName} disabled={busy} onChange={(e) => { setFirst(e.target.value); setMessage(""); }} /></label>
             <label className="auth-field" htmlFor="last">Last name<input id="last" required maxLength={100} value={lastName} disabled={busy} onChange={(e) => { setLast(e.target.value); setMessage(""); }} /></label>
             <label className="auth-field account-bio" htmlFor="bio">Bio<textarea id="bio" rows={4} maxLength={1000} value={bio} disabled={busy} onChange={(e) => { setBio(e.target.value); setMessage(""); }} placeholder="A little about you, your work, or how you serve." /><small>{bio.length}/1000 · Shown to signed-in members who can view your profile.</small></label>
             <div className="account-email"><span>Email address</span><strong>{profile.email}</strong><small>Your email is used to sign in.</small></div>
+            <fieldset className="account-member-details" disabled={busy}>
+              <legend>Private details</legend>
+              <PhoneNumberField id="profile-phone" value={memberDetails.phoneNumber}
+                onChange={setDetail("phoneNumber")} required={Boolean(profile.phoneNumber)} disabled={busy} />
+              <OccupationField id="profile-occupation" value={memberDetails.occupation} customValue={memberDetails.customOccupation}
+                onChange={setDetail("occupation")} onCustomChange={setDetail("customOccupation")}
+                required={Boolean(profile.occupation)} disabled={busy} />
+              <RelationshipStatusField id="profile-relationship" value={memberDetails.relationshipStatus}
+                onChange={setDetail("relationshipStatus")} required={Boolean(profile.relationshipStatus)} disabled={busy} />
+              <SocialLinksEditor rows={socialLinks} onChange={(links) => { setSocialLinks(links); setMessage(""); }} disabled={busy} />
+              {(!profile.dateOfBirth || !profile.genderAssignedAtBirth) &&
+                <small>Check your date of birth and gender assigned at birth before saving. Each field is locked once saved.</small>}
+              <label className="auth-field" htmlFor="profile-date-of-birth">Date of birth (private)
+                <input id="profile-date-of-birth" type="date" value={profile.dateOfBirth || memberDetails.dateOfBirth}
+                  readOnly={Boolean(profile.dateOfBirth)} onChange={(event) => setDetail("dateOfBirth")(event.target.value)} />
+              </label>
+              {profile.genderAssignedAtBirth ? (
+                <label className="auth-field" htmlFor="profile-gender">Gender assigned at birth
+                  <input id="profile-gender" value={genderAtBirthLabel(profile.genderAssignedAtBirth) || profile.genderAssignedAtBirth} readOnly />
+                </label>
+              ) : (
+                <GenderAtBirthField id="profile-gender" value={memberDetails.genderAssignedAtBirth}
+                  onChange={setDetail("genderAssignedAtBirth")} disabled={busy} />
+              )}
+            </fieldset>
             <label className="profile-sharing">
               <input type="checkbox" checked={directoryVisible} disabled={busy} onChange={(event) => { setDirectoryVisible(event.target.checked); setMessage(""); }} />
               <span>List my profile in the member directory <small>Signed-in members can see your name, photo and bio.</small></span>
             </label>
             {profile.dateOfBirth && (
               <div className="account-birthday">
-                <label className="auth-field" htmlFor="profile-date-of-birth">Date of birth (private)
-                  <input id="profile-date-of-birth" type="date" value={profile.dateOfBirth} readOnly />
-                </label>
                 <label className="profile-sharing">
                   <input type="checkbox" checked={showBirthday} disabled={busy} onChange={(event) => { setShowBirthday(event.target.checked); setMessage(""); }} />
                   <span>Show my birthday on my directory profile <small>Signed-in members can see the day and month when your profile is listed.</small></span>

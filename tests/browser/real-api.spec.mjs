@@ -319,7 +319,22 @@ test("React real signup, OTP, cookie restoration, profile update and logout", as
     (await context.cookies()).find((c) => c.name === original.name).value,
   ).not.toBe(original.value);
   await page.getByRole("button", { name: "My profile", exact: true }).click();
-  await expect(page.getByLabel("Date of birth (private)")).toHaveValue(signupFields.dateOfBirth);
+  const dateOfBirth = page.getByLabel("Date of birth (private)");
+  await expect(dateOfBirth).toHaveValue(signupFields.dateOfBirth);
+  await expect(dateOfBirth).not.toBeEditable();
+  const gender = page.getByLabel("Gender assigned at birth", { exact: true });
+  await expect(gender).toHaveValue("Female");
+  await expect(gender).not.toBeEditable();
+  const phone = page.getByLabel("Phone number", { exact: true });
+  await phone.fill("+44 20 7946 0018");
+  await page.getByLabel("Occupation", { exact: true }).selectOption({ label: "Other" });
+  await page.getByLabel("Your occupation", { exact: true }).fill("Set designer");
+  const relationship = page.getByLabel("Relationship status", { exact: true });
+  await relationship.selectOption("married");
+  const links = page.getByRole("group", { name: "Social links (optional)", exact: true });
+  await links.getByRole("button", { name: "Add a link" }).click();
+  await links.getByRole("textbox", { name: "Social link 1" }).fill("instagram.com/test-member");
+  await links.getByRole("button", { name: "Save social link 1" }).click();
   const birthdaySharing = page.getByRole("checkbox", { name: /Show my birthday on my directory profile/ });
   await expect(birthdaySharing).not.toBeChecked();
   await birthdaySharing.check();
@@ -334,6 +349,11 @@ test("React real signup, OTP, cookie restoration, profile update and logout", as
     updatedName,
   );
   await expect(birthdaySharing).toBeChecked();
+  await expect(page.getByLabel("Phone country or region")).toHaveValue("GB");
+  await expect(phone).toHaveValue("020 7946 0018");
+  await expect(page.getByLabel("Your occupation", { exact: true })).toHaveValue("Set designer");
+  await expect(relationship).toHaveValue("married");
+  await expect(links.getByText("https://instagram.com/test-member", { exact: true })).toBeVisible();
   await page.goto("/#/members");
   await page.getByRole("button", { name: `View ${updatedName} Tester's profile` }).click();
   const publicProfile = page.getByRole("dialog", { name: `${updatedName} Tester` });

@@ -23,6 +23,9 @@
 .account-personal-form { display: flex; flex-direction: column; gap: 18px; }
 .account-personal-form .auth-field { margin: 0; }
 .account-personal-form input { box-sizing: border-box; width: 100%; }
+.account-member-details { display: grid; gap: 16px; min-width: 0; margin: 0; padding: 14px; border: 1px solid var(--line); border-radius: 12px; }
+.account-member-details > legend { padding-inline: 4px; font-weight: 700; }
+.account-member-details > small { color: var(--muted); line-height: 1.5; }
 .account-bio textarea { box-sizing: border-box; width: 100%; min-height: 104px; padding: 11px 13px; resize: vertical; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; line-height: 1.5; }
 .account-bio textarea:focus { border-color: var(--purple); outline: none; box-shadow: 0 0 0 3px rgba(123,70,201,.14); }
 .account-bio small { color: var(--muted); font-size: 11px; line-height: 1.4; }

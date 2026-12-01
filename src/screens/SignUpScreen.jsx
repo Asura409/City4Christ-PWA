@@ -1,13 +1,14 @@
 import React, { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import PhoneInput, { getCountryCallingCode, isPossiblePhoneNumber } from "react-phone-number-input";
+import { isPossiblePhoneNumber } from "react-phone-number-input";
 import { AuthLayout } from "@/components/AuthLayout";
 import { Icon } from "@/lib/icons";
 import { api } from "@/auth/session";
 import { googleProviderURL, googleReturnURL, rememberGoogleSignInReturn } from "@/auth/google";
 import { SIGNUP_AGREEMENT_VERSION } from "../../js/signup-agreement.js";
 import { LegalDialog } from "./LegalScreen";
-import { SignupSocialLinks, socialLinkURL } from "./SignupSocialLinks";
+import { SocialLinksEditor, socialLinkValues } from "@/profiles/SocialLinksEditor";
+import { GenderAtBirthField, OccupationField, occupationValue, PhoneNumberField, RelationshipStatusField } from "@/profiles/MemberDetailFields";
 import "./legal.css";
 
 const PW_RULES = [
@@ -15,22 +16,6 @@ const PW_RULES = [
   { test: (pw) => /[A-Z]/.test(pw), label: "One uppercase letter" },
   { test: (pw) => /[0-9]/.test(pw), label: "One number" },
 ];
-
-const OCCUPATION_SUGGESTIONS = ["Student", "Teacher", "Healthcare worker", "Engineer", "Self-employed", "Unemployed", "Retired"];
-const CUSTOM_OCCUPATION = "other";
-
-function PhoneCountrySelect({ value, onChange, onFocus, onBlur, options, disabled }) {
-  return (
-    <select aria-label="Phone country or region" value={value ?? ""} disabled={disabled}
-      onChange={(event) => onChange(event.target.value || undefined)} onFocus={onFocus} onBlur={onBlur}>
-      {options.map(({ value: country, label }) => (
-        <option key={country ?? "international"} value={country ?? ""}>
-          {country ? `${label} (+${getCountryCallingCode(country)})` : "International"}
-        </option>
-      ))}
-    </select>
-  );
-}
 
 function strength(pw) {
   const score = PW_RULES.filter((r) => r.test(pw)).length;
@@ -71,18 +56,18 @@ export default function SignUpScreen() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
+  const setValue = (key) => (value) => setForm((f) => ({ ...f, [key]: value }));
+  const set = (key) => (event) => setValue(key)(event.target.value);
   const sw = strength(form.password);
-  const enteredSocialLinks = socialLinks.map(({ url }) => url).filter((link) => link.trim());
   const signupDetails = {
     signupAgreement: SIGNUP_AGREEMENT_VERSION,
     dateOfBirth: form.dateOfBirth,
     phoneNumber: form.phoneNumber,
-    occupation: form.occupation === CUSTOM_OCCUPATION ? form.customOccupation.trim() : form.occupation,
+    occupation: occupationValue(form),
     genderAssignedAtBirth: form.genderAssignedAtBirth,
     relationshipStatus: form.relationshipStatus,
     showBirthday,
-    socialLinks: enteredSocialLinks.map((link) => socialLinkURL(link)?.value),
+    socialLinks: socialLinkValues(socialLinks),
   };
 
   function validateSignupDetails() {
@@ -218,51 +203,12 @@ export default function SignUpScreen() {
           <input type="checkbox" checked={showBirthday} onChange={(event) => setShowBirthday(event.target.checked)} disabled={loading} />
           <span>Show my birthday on my directory profile <small>Signed-in members can see the day and month once you list your profile in My account.</small></span>
         </label>
-        <div className="auth-field">
-          <label htmlFor="su-occupation">Occupation</label>
-          <select id="su-occupation" name="occupation" value={form.occupation}
-            onChange={set("occupation")} required disabled={loading}>
-            <option value="" disabled>Select your occupation</option>
-            {OCCUPATION_SUGGESTIONS.map((occupation) => <option key={occupation} value={occupation}>{occupation}</option>)}
-            <option value={CUSTOM_OCCUPATION}>Other</option>
-          </select>
-        </div>
-        {form.occupation === CUSTOM_OCCUPATION && (
-          <div className="auth-field">
-            <label htmlFor="su-custom-occupation">Your occupation</label>
-            <input id="su-custom-occupation" type="text" name="customOccupation"
-              value={form.customOccupation} onChange={set("customOccupation")}
-              placeholder="Enter your occupation" maxLength={100} required disabled={loading} />
-          </div>
-        )}
-        <div className="auth-field">
-          <label htmlFor="su-gender">Gender assigned at birth</label>
-          <select id="su-gender" name="genderAssignedAtBirth" value={form.genderAssignedAtBirth}
-            onChange={set("genderAssignedAtBirth")} required disabled={loading}>
-            <option value="" disabled>Select an option</option>
-            <option value="male">Male</option>
-            <option value="female">Female</option>
-          </select>
-        </div>
-        <div className="auth-field">
-          <label htmlFor="su-phone">Phone number</label>
-          <PhoneInput id="su-phone" className="signup-phone-input" name="tel" autoComplete="tel"
-            countrySelectComponent={PhoneCountrySelect}
-            value={form.phoneNumber || undefined}
-            onChange={(phoneNumber) => setForm((current) => ({ ...current, phoneNumber: phoneNumber ?? "" }))}
-            placeholder="Enter phone number" required disabled={loading} />
-        </div>
-        <div className="auth-field">
-          <label htmlFor="su-relationship">Relationship status</label>
-          <select id="su-relationship" name="relationshipStatus" value={form.relationshipStatus}
-            onChange={set("relationshipStatus")} required disabled={loading}>
-            <option value="" disabled>Select an option</option>
-            <option value="single">Single</option>
-            <option value="married">Married</option>
-            <option value="in_a_relationship">In a relationship</option>
-          </select>
-        </div>
-        <SignupSocialLinks rows={socialLinks} onChange={setSocialLinks} disabled={loading} />
+        <OccupationField id="su-occupation" value={form.occupation} customValue={form.customOccupation}
+          onChange={setValue("occupation")} onCustomChange={setValue("customOccupation")} required disabled={loading} />
+        <GenderAtBirthField id="su-gender" value={form.genderAssignedAtBirth} onChange={setValue("genderAssignedAtBirth")} required disabled={loading} />
+        <PhoneNumberField id="su-phone" value={form.phoneNumber} onChange={setValue("phoneNumber")} required disabled={loading} />
+        <RelationshipStatusField id="su-relationship" value={form.relationshipStatus} onChange={setValue("relationshipStatus")} required disabled={loading} />
+        <SocialLinksEditor rows={socialLinks} onChange={setSocialLinks} disabled={loading} />
 
         <div className="auth-field">
           <label htmlFor="su-email">Email</label>

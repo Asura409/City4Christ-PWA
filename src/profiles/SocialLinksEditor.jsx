@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import React, { useId, useRef } from "react";
 import { Icon } from "@/lib/icons";
 
 const MAX_LINKS = 5;
@@ -30,6 +30,10 @@ export function socialLinkURL(value) {
   }
 }
 
+export function socialLinkValues(rows) {
+  return rows.map(({ url }) => url).filter((url) => url.trim()).map((url) => socialLinkURL(url)?.value);
+}
+
 function detectPlatform(value) {
   const link = socialLinkURL(value);
   if (!link) return "";
@@ -39,8 +43,9 @@ function detectPlatform(value) {
   return platform?.[0] || "Website";
 }
 
-export function SignupSocialLinks({ rows, onChange, disabled }) {
-  const nextId = useRef(1);
+export function SocialLinksEditor({ rows, onChange, disabled }) {
+  const nextId = useRef(rows.length);
+  const fieldId = useId();
   const focusRow = useRef(null);
   const addButton = useRef(null);
 
@@ -73,14 +78,14 @@ export function SignupSocialLinks({ rows, onChange, disabled }) {
   }
 
   return (
-    <fieldset className="signup-social-links" disabled={disabled} aria-labelledby="su-social-title" aria-describedby="su-social-help">
+    <fieldset className="signup-social-links" disabled={disabled} aria-labelledby={fieldId + "-title"} aria-describedby={fieldId + "-help"}>
       <legend>
         <span className="signup-social-heading">
-          <span id="su-social-title">Social links <span className="signup-detail-help">(optional)</span></span>
+          <span id={fieldId + "-title"}>Social links <span className="signup-detail-help">(optional)</span></span>
           <button type="button" className="btn soft signup-social-action" aria-label="Add a link" title="Add a link" ref={addButton} onClick={addLink} disabled={rows.length >= MAX_LINKS}><Icon name="plus" /></button>
         </span>
       </legend>
-      <p id="su-social-help" className="signup-detail-help">Add up to five links to your social profiles.</p>
+      <p id={fieldId + "-help"} className="signup-detail-help">Add up to five links to your social profiles.</p>
       {rows.map(({ id, url, editing }, index) => {
         const address = socialLinkURL(url);
         const canSave = Boolean(address && address.value.length <= 512);

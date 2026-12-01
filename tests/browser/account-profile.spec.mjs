@@ -34,6 +34,25 @@ test("workspace shortcuts follow the signed-in account permissions", async ({ pa
   await expect(page.getByRole("button", { name: "Account deletion requests", exact: true })).toHaveCount(0);
 });
 
+test("older accounts can add missing date of birth and gender and see them locked after saving", async ({ page }) => {
+  const { calls } = await mocked(page, { signedIn: true });
+  await page.goto("/#/profile");
+  const dateOfBirth = page.getByLabel("Date of birth (private)", { exact: true });
+  const gender = page.getByLabel("Gender assigned at birth", { exact: true });
+  await expect(dateOfBirth).toBeEditable();
+  await dateOfBirth.fill("1990-06-15");
+  await gender.selectOption("female");
+  await page.getByRole("button", { name: "Save profile", exact: true }).click();
+  await expect(page.getByRole("status").filter({ hasText: "saved" })).toBeVisible();
+  expect(calls.find(({ path, method }) => path === "/api/v1/me" && method === "PATCH").body).toEqual({
+    dateOfBirth: "1990-06-15",
+    genderAssignedAtBirth: "female",
+  });
+  await expect(dateOfBirth).not.toBeEditable();
+  await expect(gender).toHaveValue("Female");
+  await expect(gender).not.toBeEditable();
+});
+
 test("expanded account settings fit narrow phones through tablets", async ({ page }) => {
   await mocked(page, { signedIn: true, access: STAFF_ACCESS });
   await page.route("**/api/v1/auth/mfa", (route) => route.fulfill({ json: { data: {
